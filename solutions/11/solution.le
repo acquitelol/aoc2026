@@ -1,34 +1,5 @@
 use std/prelude;
 
-let cache = HashMap::new<(string, string), i64>();
-let graph = DefaultMap::new<string>(fn: HashSet::new<string>());
-
-fn dp(string start, string end) -> i64 {
-    if graph[start].contains(end) { return 1; }
-    if _, res := cache.get($(start, end)) { return res; }
-
-    res := graph[start].iter().map_with(dp, end).sum();
-    cache[$(start, end)] = res;
-    return res;
-}
-
-fn solve(string[] lines) {
-    for line in lines {
-        name, rest := line.split(":").map(string::strip);
-        for d in rest.split(" ") { graph[name].add(d); }
-    }
-
-    total: i64[2] = #[0, 0];
-    total[0] = dp("you", "out");
-
-    for a, b in ["dac", "fft"].permutations() {
-        total[1] += dp("svr", a) * dp(a, b) * dp(b, "out");
-    }
-
-    return total;
-}
-
 fn main(string[] args) {
-    lines := io::read_to_string(args[1]).strip().split("\n");
-    $dbg(solve(lines));
+    lines := io::read_to_string(args[1]).split("\n");
 }

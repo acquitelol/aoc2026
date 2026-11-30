@@ -1,6 +1,6 @@
-# ˚୨୧⋆ Advent of Code 2025 ｡˚ ⋆
+# ˚୨୧⋆ Advent of Code 2026 ｡˚ ⋆
 
-### My solutions for [AOC 2025](https://adventofcode.com) written in [Elle](https://github.com/acquitelol/elle)
+### My solutions for [AOC 2026](https://adventofcode.com) written in [Elle](https://github.com/acquitelol/elle)
 
 ### ♡ **How to build?**
 
@@ -17,7 +17,7 @@ OR
 
 ### ♡ **Licensing**
 
-- Copyright © 2025 Rosie ([acquitelol](https://github.com/acquitelol))
+- Copyright © 2026 Rosie ([acquitelol](https://github.com/acquitelol))
 
 <hr />
 
