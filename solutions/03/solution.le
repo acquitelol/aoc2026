@@ -1,5 +1,5 @@
 use std/prelude;
 
-fn main(string[] args) {
-    lines := io::read_to_string(args[1]).split("\n");
+fn main() {
+    lines := #embed("solutions/03/sample.txt").split("\n");
 }

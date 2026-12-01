@@ -4,16 +4,16 @@
 
 ### ♡ **How to build?**
 
-`make DAY=<DAY> INPUT=input.txt`
+`make DAY=<DAY>`
 
 Examples:
 
-`make DAY=06 INPUT=input.txt`
-`make DAY=12 INPUT=sample.txt`
+`make DAY=06`
+`make DAY=12`
 
 OR
 
-`make all INPUT=input.txt`
+`make all`
 
 ### ♡ **Licensing**
 
