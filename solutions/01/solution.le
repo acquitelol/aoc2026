@@ -1,5 +1,16 @@
 use std/prelude;
 
+fn solution(string[] ids, bool part2) {
+    f := DefaultMap::new<string, i32>(fn: 0);
+    for id in ids { f[id] += 1; }
+
+    sorted := f.inner.iter().collect().sort_with(fn: x1.y - x0.y);
+    if part2 { sorted = sorted.iter().rev().collect(); }
+    return sorted.slice(0, 3).map(fn: x0.x).map(i32::parse).product();
+}
+
 fn main(string[] args) {
     lines := io::read_to_string(args[1]).split("\n");
+    $dbg(solution(lines, false));
+    $dbg(solution(lines, true));
 }
