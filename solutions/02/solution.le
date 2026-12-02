@@ -28,6 +28,5 @@ fn solve(string input) {
 }
 
 fn main() {
-    lines := #embed("solutions/02/input.txt");
-    $dbg(solve(lines));
+    $dbg(solve(#embed("solutions/02/input.txt")));
 }
