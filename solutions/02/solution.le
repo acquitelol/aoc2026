@@ -1,5 +1,39 @@
 use std/prelude;
 
+fn solve(string input) {
+    f := DefaultMap::new<i32, i32>(fn: 0);
+    colors := "roygbv";
+    total := #[0, 0];
+    pos := 0;
+
+    for x in input {
+        t := colors.iter().position_with(fn: it == x1, x)!;
+        dist := (t - pos + 6) % 6;
+        if !dist { dist = 6; }
+        f[t] += 1;
+
+        total[0] += dist;
+        pos = t;
+    }
+
+    pos = 0;
+    for i in 0..input.len() {
+        for d in 0..6 {
+            t := (pos - d + 6) % 6;
+
+            if f[t] > 0 {
+                f[t] -= 1;
+                total[1] += 6 - d;
+                pos = t;
+                break;
+            }
+        }
+    }
+    
+    return total;
+}
+
 fn main() {
-    lines := #embed("solutions/02/sample.txt").split("\n");
+    lines := #embed("solutions/02/input.txt");
+    $dbg(solve(lines));
 }
