@@ -6,7 +6,7 @@ fn solve(string input) {
     res := 6 * input.len() - Iterator::once(0)
         .chain(it).zip(it).map(fn: (it.y - it.x).mod(6)).sum();
     
-    return [res, 6 * (input.len() - 1) + 1];
+    return [res, 6 * input.len() - 5];
 }
 
 fn main() {
