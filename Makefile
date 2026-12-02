@@ -15,7 +15,7 @@ solutions/$(DAY)/solution: solutions/$(DAY)/solution.le
 	@ellec solutions/$(DAY)/solution.le -o solutions/$(DAY)/solution -z -O3 --silent -r
 
 time:
-	hyperfine --warmup 100 'solutions/$(DAY)/solution' -i -N
+	hyperfine --warmup 100 'solutions/$(DAY)/solution' -i
 
 .PHONY: clean
 clean:
