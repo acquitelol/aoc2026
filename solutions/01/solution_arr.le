@@ -1,0 +1,15 @@
+use std/prelude;
+
+fn solution<A>(Iterator<i32, A> ids) {
+    f: i32[1000] = std::filled();
+    for id in ids { f[id] += 1; }
+
+    sorted := f.iter().enumerate().filter(fn: it.y > 0).collect()
+        .sort_with(fn: x1.y - x0.y).iter().map(fn: it.x);
+    return [sorted.take(3), sorted.rev().take(3)].map(fn: it.product());
+}
+
+fn main() {
+    lines := #embed("solutions/01/input.txt").split_iter("\n");
+    $dbg(solution(lines.map(i32::parse)));
+}
