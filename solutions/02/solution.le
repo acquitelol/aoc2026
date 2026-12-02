@@ -2,11 +2,11 @@ use std/prelude;
 
 fn solve(string input) {
     colors := HashMap::from_entries_iter("rvbgyo".iter().zip(0..6));
-    mapped := input.iter().map_with(fn: x1[it], colors).collect();
-    dist := fn(i32[] it) Iterator::once(0).chain(it)
-        .zip(it).map(fn: 6 - (it.y - it.x).mod(6)).sum();
-
-    return #[dist(mapped), dist(mapped.sort())];
+    it := input.iter().map_with(fn: x1[x0], colors).collect();
+    res := 6 * input.len() - Iterator::once(0)
+        .chain(it).zip(it).map(fn: (it.y - it.x).mod(6)).sum();
+    
+    return [res, 6 * (input.len() - 1) + 1];
 }
 
 fn main() {
