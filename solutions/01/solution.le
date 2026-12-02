@@ -4,7 +4,7 @@ fn solution<A>(Iterator<i32, A> ids) {
     f := DefaultMap::new<i32, i32>(fn: 0);
     for id in ids { f[id] += 1; }
 
-    sorted := f.inner.to_array().sort_with(fn: x1.y - x0.y).iter().map(fn: it.x);
+    sorted := f.to_array().sort_with(fn: x1.y - x0.y).iter().map(fn: it.x);
     return [sorted.take(3), sorted.rev().take(3)].map(fn: it.product());
 }
 
