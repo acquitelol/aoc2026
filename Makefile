@@ -2,11 +2,11 @@ DAY ?= 01
 
 default: day
 
-all:
-	@$(foreach file, $(shell find solutions -mindepth 1 -type d -exec basename {} \; | sort -n), \
-		echo "Day $(file)"; \
-	    make day DAY=$(file); \
-	)
+solutions/all.le:
+	@ellec solutions/all.le -o solutions/all
+
+all: solutions/all.le
+	solutions/all
 
 day: solutions/$(DAY)/solution
 	@solutions/$(DAY)/solution
@@ -16,6 +16,9 @@ solutions/$(DAY)/solution: solutions/$(DAY)/solution.le
 
 time:
 	hyperfine --warmup 100 'solutions/$(DAY)/solution' -i -N
+
+time-all: solutions/all.le
+	hyperfine --warmup 100 'solutions/all' -i -N
 
 .PHONY: clean
 clean:

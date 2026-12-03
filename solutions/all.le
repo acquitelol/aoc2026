@@ -1,0 +1,8 @@
+use std/prelude;
+
+fn main() {
+    for i := 0u64; i < 12; i += 1 {
+        libc::system("solutions/{}/solution"
+            .format("{}".format(i).pad_left_with(2, "0")));
+    }
+}
