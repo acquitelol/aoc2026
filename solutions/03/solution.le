@@ -21,31 +21,23 @@ fn solve(string[] lines) {
         for j := i + 1; j < trees.len(); j += 1 {
             r1, c1 := trees.get_unchecked(i);
             r2, c2 := trees.get_unchecked(j);
+            if r2 <= r1 || c2 < c1 { continue; }
             dr, dc := $(r2 - r1, c2 - c1);
     
-            if dr == dc
+            total[0] += dr == dc
                 && r2 > r1 && c2 > c1
-                && has_tree(grid, cols, r1, c2)
-                && has_tree(grid, cols, r2, c1)
-            {
-                total[0] += 1;
-            }
+                && has_tree(grid, cols, r1, c2) 
+                && has_tree(grid, cols, r2, c1);
             
-            if has_tree(grid, cols, r1 - dc, c1 + dr)
-                && has_tree(grid, cols, r2 - dc, c2 + dr)
-            {
-                total[1] += 1;
-            }
+            total[1] += has_tree(grid, cols, r1 - dc, c1 + dr)
+                && has_tree(grid, cols, r2 - dc, c2 + dr);
 
-            if has_tree(grid, cols, r1 + dc, c1 - dr)
-                && has_tree(grid, cols, r2 + dc, c2 - dr)
-            {
-                total[1] += 1;
-            }
+            total[1] += has_tree(grid, cols, r1 + dc, c1 - dr)
+                && has_tree(grid, cols, r2 + dc, c2 - dr);
         }
     }
 
-    total[1] /= 4;
+    total[1] /= 2;
     return total;
 }
 
