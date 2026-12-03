@@ -110,7 +110,9 @@ if has_tree(grid, cols, r1 + dc, c1 - dr)
 ```
 
 1. this `dr, dc := $(r2 - r1, c2 - c1);` line does the same as what `h, w` did in p1, it counts the horizontal and vertical displacement between the 2 trees.
+
 2. for the rest of this to be understandable, you need to know how rotating a vector works. if you rotate a vector 90 degrees clockwise, (dr, dc) becomes (-dc, dr). rotating 90 degrees anticlockwise gives you (dc, -dr). now, why does this matter for a problem about rotated squares? well because a 90 degree rotation preserves the length of the vector while making it perpendicular to the original
+
 3. for the first check:
 
 ```rs
@@ -154,6 +156,7 @@ New D = (r2 + dc, c2 - dr)
 ```
 
 this is an anticlockwise rotation. now, you may be wondering (or not idk) "why check both directions rosie?" and that is because the square could be on either side of the pair of trees.
+
 take this for example:
 
 ```rs
@@ -162,7 +165,7 @@ A . . .
 . . . B
 ```
 
-a square could be above/right or below/left of the pair i.e
+a square could be above/right or below/left of the pair i.e:
 
 ```rs
 . . . C . . . .
@@ -182,11 +185,13 @@ C . . . . . B .
 . . . D . . . .
 ```
 
-and this allows us to check either side for a square. 5. finally, divide the answer for p2 by 4. why divide by 4? well!!! im glad you asked. this is because, the same square can be discovered 4 different times by 4 different pairs of adjacent trees. this is because you could have:
-• A and B (top side)
-• B and C (right side)
-• C and D (bottom side)
-• A and C (left side)
-each pair of trees can generate the same tree using one of the 2 90-degree rotations, therefore the same square gets counted 4 times. as should be clear then, this 4 actually comes from the number of sides in the square. and there you are!
+And this allows us to check either side for a square.
 
-this runs in O(n^2) time and O(r*c) space, unrelated but i like to include that
+5. finally, divide the answer for p2 by 4. why divide by 4? well!!! im glad you asked. this is because, the same square can be discovered 4 different times by 4 different pairs of adjacent trees. this is because you could have:
+   • A and B (top side)
+   • B and C (right side)
+   • C and D (bottom side)
+   • A and C (left side)
+   each pair of trees can generate the same tree using one of the 2 90-degree rotations, therefore the same square gets counted 4 times. as should be clear then, this 4 actually comes from the number of sides in the square. and there you are!
+
+this runs in `O(n^2)` time and `O(r*c)` space, unrelated but i like to include that.
