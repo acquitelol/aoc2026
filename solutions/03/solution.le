@@ -2,11 +2,11 @@ use std/prelude;
 
 fn solve(string[] lines) {
     rows, cols := $(lines.len(), lines[0].len());
-    grid := BitSet::new(rows * cols);
+    grid := Array::filled<bool>(rows * cols);
     trees := [](u64, u64);
     
     total := std::filled<i32[2]>();
-    has_tree := fn(BitSet grid, u64 cols, u64 r, u64 c) 
+    has_tree := fn(bool[] grid, u64 cols, u64 r, u64 c) 
         c < cols && r * cols + c < grid.len() && grid.get_unchecked(r * cols + c);
     
     for i: u64 = 0; i < rows * cols; i += 1 {
