@@ -1,4 +1,4 @@
-setup
+# Setup
 
 1. get number of rows and cols in the grid 2. create a grid of booleans of this size. this is so that later, you can just check very easily whether a cell has a tree in it by doing `grid[y * cols + x]`, having a 1d grid like this for a 2d grid problem is very common 3. create an array of tuples, which is supposed to represent the positions of the trees, this is still required since i need to iterate through pairs of them later 4. go through the entire grid, and for each '#', set it to true in the grid, and push its position to the trees array
    for example:
@@ -31,7 +31,7 @@ would produce:
 - you dont need to check any tree against itself
 - you dont need to check the same pair of trees twice in reverse order
 
-# part 1
+# Part 1
 
 1. now, for p1, it is basically
 
@@ -84,7 +84,7 @@ H . . B
 
 the H marks where you need to check. if yes, then you have a square! and you just count all of these to get your p1 answer
 
-# part 2
+# Part 2
 
 this one is a bit (a lot) more complicated.
 for p2, i basically do:
