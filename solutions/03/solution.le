@@ -25,13 +25,12 @@ fn solve(string[] lines) {
             r2, c2 := trees.elements[j];
             dr, dc := $(r2 - r1, c2 - c1);
     
-            if r2 > r1 && c2 > c1 {
-                if dr == dc
-                    && has_tree(grid, cols, r1, c2)
-                    && has_tree(grid, cols, r2, c1)
-                {
-                    total[0] += 1;
-                }
+            if r2 > r1 && c2 > c1
+                && dr == dc
+                && has_tree(grid, cols, r1, c2)
+                && has_tree(grid, cols, r2, c1)
+            {
+                total[0] += 1;
             }
             
             if (has_tree(grid, cols, r1 - dc, c1 + dr)
@@ -52,6 +51,5 @@ fn solve(string[] lines) {
 }
 
 fn main() {
-    lines := #embed("solutions/03/input.txt").split("\n");
-    $dbg(solve(lines));
+    $dbg(solve(#embed("solutions/03/input.txt").split("\n")));
 }
