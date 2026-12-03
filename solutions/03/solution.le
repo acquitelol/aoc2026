@@ -2,19 +2,18 @@ use std/prelude;
 
 fn solve(string[] lines) {
     rows, cols := $(lines.len(), lines[0].len());
-    grid := Array::with_capacity<bool>(rows * cols).fill(0).filled();
+    grid := BitSet::new(rows * cols);
     trees := [](u64, u64);
     
     total := std::filled<i32[2]>();
-    has_tree := fn(bool[] grid, u64 cols, u64 r, u64 c) 
+    has_tree := fn(BitSet grid, u64 cols, u64 r, u64 c) 
         c < cols && r * cols + c < grid.len() && grid.get_unchecked(r * cols + c);
     
-    for r: u64 = 0; r < rows; r += 1 {
-        for c: u64 = 0; c < cols; c += 1 {
-            if lines[r][c] == '#' {
-                grid[r * cols + c] = true;
-                trees.push($(r, c));
-            }
+    for i: u64 = 0; i < rows * cols; i += 1 {
+        r, c := $(i / cols, i % cols);
+        if lines[r][c] == '#' { 
+            grid[r * cols + c] = true;
+            trees.push($(r, c));
         }
     }
 
