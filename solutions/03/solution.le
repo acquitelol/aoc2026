@@ -1,5 +1,55 @@
 use std/prelude;
 
+fn solve(Iterator<string, DoubleEnded> grid) {
+    trees := HashSet::new<(i32, i32)>();
+    total := std::filled<i32[2]>();
+
+    for r, line in grid.enumerate() {
+        for c in 0..line.len() {
+            if line[c] == '#' {
+                trees.add($(#cast(i32, r), c));
+            }
+        }
+    }
+    
+    for a, b in trees.iter().cartesian_product(trees) {
+        r1, c1 := a; r2, c2 := b;
+
+        if r1 < r2 || (r1 == r2 && c1 < c2) {
+            if r2 > r1 && c2 > c1 {
+                h, w := $(r2 - r1, c2 - c1);
+    
+                if h == w 
+                    && trees.contains($(r1, c2))
+                    && trees.contains($(r2, c1))
+                {
+                    total[0] += 1;
+                }
+            }
+            
+            if $(r1, c1) != $(r2, c2) {
+                dr, dc := $(r2 - r1, c2 - c1);
+                c3 := $(r1 - dc, c1 + dr);
+                c4 := $(r2 - dc, c2 + dr);
+    
+                if trees.contains(c3) && trees.contains(c4) {
+                    total[1] += 1;
+                }
+    
+                c3 := $(r1 + dc, c1 - dr);
+                c4 := $(r2 + dc, c2 - dr);
+    
+                if trees.contains(c3) && trees.contains(c4) {
+                    total[1] += 1;
+                }
+            }
+        }
+    }
+
+    return #[total[0], total[1] / 4];
+}
+
 fn main() {
-    lines := #embed("solutions/03/sample.txt").split("\n");
+    lines := #embed("solutions/03/input.txt").split_iter("\n");
+    $dbg(solve(lines));
 }
