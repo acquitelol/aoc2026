@@ -1,7 +1,11 @@
 # Setup
 
-1. get number of rows and cols in the grid 2. create a grid of booleans of this size. this is so that later, you can just check very easily whether a cell has a tree in it by doing `grid[y * cols + x]`, having a 1d grid like this for a 2d grid problem is very common 3. create an array of tuples, which is supposed to represent the positions of the trees, this is still required since i need to iterate through pairs of them later 4. go through the entire grid, and for each '#', set it to true in the grid, and push its position to the trees array
-   for example:
+1. get number of rows and cols in the grid
+2. create a grid of booleans of this size. this is so that later, you can just check very easily whether a cell has a tree in it by doing `grid[y * cols + x]`, having a 1d grid like this for a 2d grid problem is very common
+3. create an array of tuples, which is supposed to represent the positions of the trees, this is still required since i need to iterate through pairs of them later
+4. go through the entire grid, and for each '#', set it to true in the grid, and push its position to the trees array
+
+for example:
 
 ```
 #..
