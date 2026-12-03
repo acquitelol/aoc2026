@@ -181,6 +181,40 @@ C . . . . . B .
 
 And this allows us to check either side for a square.
 
+The reason why this works for _all_ angles the square could be, not just when its rotated 45 degrees, is because the _displacement_ is rotated.
+
+Since no matter what angle the square is at, the internal angles in the square will still be 90 degrees, if i have a displacement between 2 trees:
+
+```rs
+. . . A * * * .
+. . . . . . * .
+C . . . . . B .
+. . . . . . . .
+. . . D . . . .
+```
+
+then rotating that _displacement_ by 90 degrees clockwise and anticlockwise gives me:
+
+```rs
+. . . A . . . .
+. . . . . . . .
+C . . . . . B .
+. . . . . . * .
+. . . D * * * .
+```
+
+and
+
+```rs
+* * * A . . . .
+* . . . . . . .
+C . . . . . B .
+. . . . . . . .
+. . . D . . . .
+```
+
+pointing me to the other trees in the square.
+
 5.  Finally, divide the answer for part 2 by 4. Why divide by 4? Well!!! I'm glad you asked. This is because the same square can be discovered 4 different times by 4 different pairs of adjacent trees. This is because you could have:
 
 - A and B (top side)
