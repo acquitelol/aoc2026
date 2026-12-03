@@ -1,13 +1,14 @@
 use std/prelude;
 
 let has_tree = fn(bool[] grid, u64 cols, u64 r, u64 c) 
-    c < cols && r * cols + c < grid.len() && grid[r * cols + c];
+    c < cols && r * cols + c < grid.len() && grid.elements[r * cols + c];
 
 fn solve(string[] lines) {
     rows, cols := $(lines.len(), lines[0].len());
     grid := Array::with_capacity<bool>(rows * cols).fill(0).filled();
-    total := std::filled<i32[2]>();
     trees := [](u64, u64);
+    
+    total := std::filled<i32[2]>();
     
     for r, line in lines.iter().enumerate() {
         for c in 0..cols {
@@ -20,13 +21,12 @@ fn solve(string[] lines) {
 
     for i := 0; i < trees.len(); i += 1 {
         for j := i + 1; j < trees.len(); j += 1 {
-            r1, c1 := trees[i];
-            r2, c2 := trees[j];
+            r1, c1 := trees.elements[i];
+            r2, c2 := trees.elements[j];
+            dr, dc := $(r2 - r1, c2 - c1);
     
             if r2 > r1 && c2 > c1 {
-                h, w := $(r2 - r1, c2 - c1);
-    
-                if h == w 
+                if dr == dc
                     && has_tree(grid, cols, r1, c2)
                     && has_tree(grid, cols, r2, c1)
                 {
@@ -34,8 +34,6 @@ fn solve(string[] lines) {
                 }
             }
             
-            dr, dc := $(r2 - r1, c2 - c1);
-
             if (has_tree(grid, cols, r1 - dc, c1 + dr)
                 && has_tree(grid, cols, r2 - dc, c2 + dr))
             {
