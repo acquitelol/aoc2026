@@ -1,5 +1,9 @@
 use std/prelude;
 
+fn solve(string[] lines) {
+    return 0;
+}
+
 fn main() {
-    lines := #embed("solutions/07/sample.txt").split("\n");
+    $dbg(solve(#embed("solutions/07/sample.txt").split("\n")));
 }
