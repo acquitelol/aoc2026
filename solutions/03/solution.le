@@ -5,10 +5,6 @@ fn solve(string[] lines) {
     grid := Array::filled<bool>(rows * cols);
     trees := [](u64, u64);
     
-    total := std::filled<i32[2]>();
-    has_tree := fn(bool[] grid, u64 cols, u64 r, u64 c) 
-        c < cols && r * cols + c < grid.len() && grid.get_unchecked(r * cols + c);
-    
     for i := 0u64; i < rows * cols; i += 1 {
         r, c := $(i / cols, i % cols);
         if lines[r][c] == '#' { 
@@ -16,7 +12,11 @@ fn solve(string[] lines) {
             trees.push($(r, c));
         }
     }
-
+    
+    total := std::filled<i32[2]>();
+    has_tree := fn(bool[] grid, u64 cols, u64 r, u64 c) 
+        c < cols && r * cols + c < grid.len() && grid.get_unchecked(r * cols + c);
+        
     for i := 0; i < trees.len(); i += 1 {
         for j := i + 1; j < trees.len(); j += 1 {
             r1, c1 := trees.get_unchecked(i);

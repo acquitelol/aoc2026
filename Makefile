@@ -1,12 +1,13 @@
 DAY ?= 01
+DAYS ?=
 
 default: day
 
-solutions/all.le:
+solutions/all: solutions/all.le
 	@ellec solutions/all.le -o solutions/all
 
-all: solutions/all.le
-	solutions/all
+all: solutions/all
+	solutions/all $(DAYS)
 
 day: solutions/$(DAY)/solution
 	@solutions/$(DAY)/solution
@@ -18,7 +19,7 @@ time:
 	hyperfine --warmup 100 'solutions/$(DAY)/solution' -i -N
 
 time-all: solutions/all.le
-	hyperfine --warmup 100 'solutions/all' -i -N
+	hyperfine --warmup 100 'solutions/all $(DAYS)' -i -N
 
 .PHONY: clean
 clean:
