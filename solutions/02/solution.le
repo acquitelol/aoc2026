@@ -1,7 +1,7 @@
 use std/prelude;
 
 fn solve(string input) {
-    colors := HashMap::from_entries_iter("rvbgyo".iter().zip(0..6));
+    colors: HashMap<char, i32> = "rvbgyo".iter().zip(0..6).into();
     it := input.iter().map_with(fn: x1[x0], colors).collect();
     res := 6 * input.len() - Iterator::once(0)
         .chain(it).zip(it).map(fn: (it.y - it.x).mod(6)).sum();
@@ -10,5 +10,5 @@ fn solve(string input) {
 }
 
 fn main() {
-    $dbg(solve(#embed("solutions/02/input.txt")));
+    $dbg(solve(#embed("input.txt")));
 }

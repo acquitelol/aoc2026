@@ -35,5 +35,5 @@ fn solve(string[] lines) {
 }
 
 fn main() {
-    $dbg(solve(#embed("solutions/03/input.txt").split("\n")));
+    $dbg(solve(#embed("input.txt").split("\n")));
 }

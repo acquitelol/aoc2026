@@ -19,6 +19,6 @@ fn solution<A>(Iterator<i32, A> ids) {
 }
 
 fn main() {
-    lines := #embed("solutions/01/input.txt").split_iter("\n");
+    lines := #embed("input.txt").split_iter("\n");
     $dbg(solution(lines.map(i32::parse)));
 }

@@ -5,5 +5,5 @@ fn solve(string[] lines) {
 }
 
 fn main() {
-    $dbg(solve(#embed("solutions/08/sample.txt").split("\n")));
+    $dbg(solve(#embed("sample.txt").split("\n")));
 }
