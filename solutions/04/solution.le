@@ -22,22 +22,21 @@ fn min_instr(char[] s) -> u64 {
     return s.len();
 }
 
-fn solve(Iterator<char[], DoubleEnded> lines) {
+fn solve(char[] input) {
+    res: u64 = start: u64 = 0;
     big := []char;
-    res := 0u64;
 
-    for line in lines {
-        for c := 0; c < line.len(); c += 1 { 
-            big.push(line.get_unchecked(c)); 
+    for i: u64 = 0; i < input.len(); i += 1 {
+        if input.get_unchecked(i) == '\n' {
+            res += min_instr(big.slice(start, start = big.len()));
+        } else {
+            big.push(input.get_unchecked(i));
         }
-        
-        res += min_instr(line);
     }
 
-    return #[res, min_instr(big)];
+    return #[res + min_instr(big.slice(start, big.len())), min_instr(big)];
 }
 
 fn main() {
-    lines := #embed("input.txt").split_iter("\n");
-    $dbg(solve(lines.map(Array::string_slice)));
+    $dbg(solve(#embed_slice("input.txt")));
 }

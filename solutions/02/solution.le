@@ -1,6 +1,6 @@
 use std/prelude;
 
-fn solve(string input) {
+fn solve(char[] input) {
     colors: HashMap<char, i32> = "rvbgyo".iter().zip(0..6).into();
     it := input.iter().map_with(fn: x1[x0], colors).collect();
     res := 6 * input.len() - Iterator::once(0)
@@ -10,5 +10,5 @@ fn solve(string input) {
 }
 
 fn main() {
-    $dbg(solve(#embed("input.txt")));
+    $dbg(solve(#embed_slice("input.txt")));
 }
