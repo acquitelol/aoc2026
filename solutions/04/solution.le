@@ -28,13 +28,14 @@ fn solve(char[] input) {
 
     for i: u64 = 0; i < input.len(); i += 1 {
         if input.get_unchecked(i) == '\n' {
-            res += min_instr(big.slice(start, start = big.len()));
+            res += min_instr(big.slice_from(start));
+            start = big.len();
         } else {
             big.push(input.get_unchecked(i));
         }
     }
 
-    return #[res + min_instr(big.slice(start, big.len())), min_instr(big)];
+    return #[res + min_instr(big.slice_from(start)), min_instr(big)];
 }
 
 fn main() {
