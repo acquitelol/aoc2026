@@ -1,9 +1,39 @@
 use std/prelude;
 
-fn solve(string[] lines) {
-    return 0;
+fn min_instr(string line) {
+    for k in 1u64..line.len() + 1 {
+        valid := true;
+        instrs := Array::with_capacity<char>(k).fill('?');
+
+        for i, color in line.iter().enumerate() {
+            if color == '?' { continue; }
+            pos := i % k;
+
+            if instrs[pos] == '?' {
+                instrs[pos] = color;
+            } else if instrs[pos] != color {
+                valid = false;
+                break;
+            }
+        }
+
+
+        if valid { return k; }
+    }
+
+    return line.len();
+}
+
+fn solve(Iterator<string, DoubleEnded> lines) {
+    big, res := 
+        lines.fold($("", 0u64), fn: $(
+            x0.x <> x1,
+            x0.y + min_instr(x1)
+        ));
+
+    return $(min_instr(big), res);
 }
 
 fn main() {
-    $dbg(solve(#embed("sample.txt").split("\n")));
+    $dbg(solve(#embed("input.txt").split_iter("\n")));
 }
