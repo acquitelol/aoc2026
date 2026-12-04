@@ -10,7 +10,7 @@ first := '?';
 for j: u64 = i; j < s.len(); j += size {
     if s.get_unchecked(j) == '?' { continue; }
     if first == '?' { first = s.get_unchecked(j); }
-    else if first != s.get_unchecked(j) { return false; }
+    if first != s.get_unchecked(j) { return false; }
 }
 ```
 
