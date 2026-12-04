@@ -17,7 +17,7 @@ for j: u64 = i; j < s.len(); j += size {
 There are 3 cases here:
 
 1. The current color is `?`: This is a wildcard, you have no info so you can just skip it.
-2. The `first` color hasn't been assigned yet when color is not `?`: Assign it to the current color
+2. The `first` color hasn't been assigned yet when color is not `?`: Assign it to the current color.
 3. A later position in the same slot has a known colour different from `first`: One instruction can't produce two colours, so this size is impossible.
 
 Obviously, this cannot only be done for the first color, so this check is repeated for every slot `i` from `0` to `size - 1`:
@@ -58,7 +58,7 @@ so, given an example `o??v???y`, the reason why it requires 5 instructions to re
 4. `size = 4`. Within `repeats(...)`, `v` and `y` land in the same slot, so `4` instructions are impossible.
 5. Finally, at `size = 5`, nothing conflicts, and you can safely assume the number of instructions required is `5`. yay!
 
-- Since you are searching for the _minimum_ length of instructions required, `s.len()` will _always_ at least be a correct length, worst case scenario, which means it doesn't need to be checked.
+- Since you are searching for the _minimum_ length of instructions required, `s.len()` will _always_ at least be a correct length, worst case scenario, which means it doesn't need to be checked for correctness, it will always be a valid fallback.
 
 # Part 1
 
