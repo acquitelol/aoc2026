@@ -1,41 +1,43 @@
 use std/prelude;
 
-fn min_instr(string line) {
-    for k in 1u64..line.len() + 1 {
-        valid := true;
-        instrs := Array::with_capacity<char>(k).fill('?');
+fn repeats(char[] s, u64 size) -> bool {
+    for i: u64 = 0; i < size; i += 1 {
+        first := '?';
 
-        for i, color in line.iter().enumerate() {
-            if color == '?' { continue; }
-            pos := i % k;
-
-            if instrs[pos] == '?' {
-                instrs[pos] = color;
-            } else if instrs[pos] != color {
-                valid = false;
-                break;
-            }
+        for j: u64 = i; j < s.len(); j += size {
+            if s.get_unchecked(j) == '?' { continue; }
+            if first == '?' { first = s.get_unchecked(j); }
+            else if first != s.get_unchecked(j) { return false; }
         }
-
-
-        if valid { return k; }
     }
 
-    return line.len();
+    return true;
 }
 
-fn solve(Iterator<string, DoubleEnded> lines) {
-    strings := []string;
-    res := 0;
+fn min_instr(char[] s) -> u64 {
+    for size: u64 = 1; size < s.len(); size += 1 {
+        if repeats(s, size) { return size; }
+    }
+
+    return s.len();
+}
+
+fn solve(Iterator<char[], DoubleEnded> lines) {
+    big := []char;
+    res := 0u64;
 
     for line in lines {
-        strings.push(line);
+        for c := 0; c < line.len(); c += 1 { 
+            big.push(line.get_unchecked(c)); 
+        }
+        
         res += min_instr(line);
     }
 
-    return $(res, min_instr(string::concat_all(strings)));
+    return #[res, min_instr(big)];
 }
 
 fn main() {
-    $dbg(solve(#embed("input.txt").split_iter("\n")));
+    lines := #embed("input.txt").split_iter("\n");
+    $dbg(solve(lines.map(Array::string_slice)));
 }
