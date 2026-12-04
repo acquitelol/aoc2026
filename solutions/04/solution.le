@@ -25,13 +25,15 @@ fn min_instr(string line) {
 }
 
 fn solve(Iterator<string, DoubleEnded> lines) {
-    big, res := 
-        lines.fold($("", 0u64), fn: $(
-            x0.x <> x1,
-            x0.y + min_instr(x1)
-        ));
+    strings := []string;
+    res := 0;
 
-    return $(min_instr(big), res);
+    for line in lines {
+        strings.push(line);
+        res += min_instr(line);
+    }
+
+    return $(res, min_instr(string::concat_all(strings)));
 }
 
 fn main() {
