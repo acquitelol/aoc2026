@@ -9,5 +9,5 @@ fn day05::solve(string[] lines) {
 }
 
 fn day05::main() -> Day {
-    return Day::stc(day05::solve(#embed("sample.txt").split("\n")));
+    return Day::sta(day05::solve(#embed("sample.txt").split("\n")));
 }

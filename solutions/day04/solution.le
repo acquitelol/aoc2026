@@ -46,5 +46,5 @@ fn day04::solve(char[] input) {
 }
 
 fn day04::main() -> Day {
-    return Day::stc(day04::solve(#embed_slice("input.txt")));
+    return Day::sta(day04::solve(#embed_slice("input.txt")));
 }

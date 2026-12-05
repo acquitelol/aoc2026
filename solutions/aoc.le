@@ -4,21 +4,21 @@ global pub;
 struct Day {
     bool is_dyn,
     @unused u64[] dyn,
-    @unused u64[2] stc,
+    @unused u64[2] sta,
 }
 
 fn Day::dyn(u64[] dyn) {
     return Day { dyn, is_dyn = true };
 }
 
-fn Day::stc(u64[2] stc) {
-    return Day { stc, is_dyn = false };
+fn Day::sta(u64[2] sta) {
+    return Day { sta, is_dyn = false };
 }
 
 fn Day::__fmt__(Day self, u64 nesting) {
     if self.is_dyn {
-        return "Day::dyn({})".format(self.dyn);
+        return self.dyn.__fmt__(nesting);
     } else {
-        return "Day::stc({})".format(self.stc);
+        return self.sta.__fmt__(nesting);
     }
 }
