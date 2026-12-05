@@ -1,7 +1,7 @@
 use std/prelude;
 global pub;
 
-struct Day {
+struct Day @nofmt {
     bool is_dyn,
     @unused u64[] dyn,
     @unused u64[2] sta,

@@ -1,5 +1,5 @@
 use std/prelude;
-use index;
+use solutions;
 
 let days = [
     day01::main, day02::main, day03::main, day04::main,

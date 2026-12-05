@@ -4,7 +4,7 @@ DAYS ?=
 default: day
 
 solutions/run: solutions/run.le
-	@ellec solutions/run.le -o solutions/run -z -O3 --silent -r
+	@ellec solutions/run.le -o solutions/run -z -O3 -Wall -r
 
 all: solutions/run
 	solutions/run

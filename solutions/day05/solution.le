@@ -4,85 +4,73 @@ use ../aoc;
 namespace day05;
 global pub;
 
-fn day05::to_octal(u64 n) -> string {
-    if n == 0 { return "0"; }
-    result := "";
-    value := n;
+enum Op { Affine, Div, Rep, Oct }
 
-    while value > 0 {
-        result = "{}".format(value % 8) <> result;
-        value /= 8;
+fn day05::parse(char[] line) {
+    buttons := Array::with_capacity<(Op, u64, u64)>(line.len());
+
+    for b in line.split_iter([' ']) {
+        if _, parsed := u64::maybe_parse(b.elements) {
+            buttons.push($$(Op::Affine, 10u64, parsed));
+        } else if b[0] == '*' || b[0] == '/' {
+            v := u64::parse(b.slice_from(1).elements);
+            buttons.push($$(b[0] == '*' ? Op::Affine : Op::Div, v, 0u64));
+        } else if b.elements == "bksp" {
+            buttons.push($$(Op::Div, 10u64, 0u64));
+        } else if b.elements == "oct" {
+            buttons.push($$(Op::Oct, 0u64, 0u64));
+        } else if b.contains('-') {
+            buttons.push($$(Op::Rep, #cast(u64, b[0] - '0'), #cast(u64, b[3] - '0')));
+        }
     }
+    
+    return buttons;
+}
 
+fn day05::press(u64 n, (Op, u64, u64) button) -> u64 {
+    op, a, b := button;
+    if op == Op::Affine { return n * a + b; }
+    if op == Op::Div { return n / a; }
+    if n == 0 { return op == Op::Rep && a == 0 ? b : 0; }
+
+    base := op == Op::Oct ? 8u64 : 10;
+    result := 0u64;
+    place := 1u64;
+    while n > 0 {
+        d := n % base;
+        result += (d == a ? b : d) * place;
+        place *= 10;
+        n /= base;
+    }
+    
     return result;
 }
 
-fn day05::press(u64 n, string button) -> i64 {
-    if i64::try_parse(button, &0i64) {
-        return n != 0 ? i64::parse("{}{}".format(n, button)) : i64::parse(button);
-    }
+fn day05::solve(char[] line) {
+    buttons := day05::parse(line.filter(fn: it != '[' && it != ']'));
+    total: u64[2] = std::filled();
 
-    if button.starts_with("*") {
-        return n * i64::parse(button.slice(1, button.len()));
-    }
+    dist: u64[10_000] = std::filled();
+    dist[0] = 1;
+    
+    queue := Deque::new<u64>();
+    queue.push_back(0u64);
 
-    if button.starts_with("/") {
-        return n / i64::parse(button.slice(1, button.len()));
-    }
+    while _, n := queue.pop_front() {
+        total[1] += n;
+        total[0] += dist[n] <= 4 ? n : 0;
 
-    if button.contains("->") {
-        a, b := button.split("->");
-        return i64::parse("{}".format(n).replace(a, b));
-    }
-
-    if button == "oct" {
-        return i64::parse(day05::to_octal(n));
-    }
-
-    if button == "bksp" {
-        return n / 10;
-    }
-}
-
-fn day05::solve(string line) {
-    buttons := line.split_iter(" ")
-        .map(fn: it.replace("[", "").replace("]", ""))
-        .collect();
-    reachable := HashSet::new<u64>();
-    current := HashSet::new<u64>();
-
-    reachable.add(0);
-    current.add(0);
-
-    p1 := 0u64;
-    presses := 0;
-
-    while !current.is_empty() {
-        next := HashSet::new<u64>();
-
-        for n in current {
-            for button in buttons {
-                value := day05::press(n, button);
-                if value > 9999 { value = n; }
-
-                if !reachable.contains(value) {
-                    reachable.add(value);
-                    next.add(value);
-                }
+        for button in buttons {
+            v := day05::press(n, button);
+            if v < 10_000 && dist[v] == 0 {
+                dist[v] = dist[n] + 1;
+                queue.push_back(v);
             }
         }
-
-        if presses == 2 {
-            p1 = reachable.iter().sum();
-        }
-
-        current = next;
-        presses += 1;
     }
-
-    return #[p1, reachable.iter().sum()];
+    return total;
 }
 
 fn day05::main() -> Day {
-    return Day::sta(day05::solve(#embed("input.txt").split_iter("\n").next()!));
+    return Day::sta(day05::solve(#embed_slice("input.txt").split_iter(['\n']).next()!));
 }
