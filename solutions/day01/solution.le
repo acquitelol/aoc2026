@@ -1,0 +1,27 @@
+use std/prelude;
+use ../aoc;
+
+namespace day01;
+global pub;
+
+fn day01::solve<A>(Iterator<string, A> ids) {
+    f := DefaultMap::new<u64, u64>(fn: 0);
+    for id in ids.map(i32::parse) { f[id] += 1; }
+
+    top := MinHeap::new<(u64, u64)>(fn: x0.y - x1.y);
+    bottom := MinHeap::new<(u64, u64)>(fn: x1.y - x0.y);
+
+    for id, count in f {
+        top.push($(id, count));
+        if top.len() > 3 { top.pop(); }
+    
+        bottom.push($(id, count));
+        if bottom.len() > 3 { bottom.pop(); }
+    }
+
+    return [top, bottom].map(fn: it.iter().map(fn: it.x).product());
+}
+
+fn day01::main() -> Day {
+    return Day::dyn(day01::solve(#embed("input.txt").split_iter("\n")));
+}

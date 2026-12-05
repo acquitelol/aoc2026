@@ -1,14 +1,18 @@
 use std/prelude;
+use ../aoc;
 
-fn solve(char[] input) {
+namespace day02;
+global pub;
+
+fn day02::solve(char[] input) {
     colors: HashMap<char, i32> = "rvbgyo".iter().zip(0..6).into();
     it := input.iter().map_with(fn: x1[x0], colors).collect();
     res := 6 * input.len() - Iterator::once(0)
         .chain(it).zip(it).map(fn: (it.y - it.x).mod(6)).sum();
     
-    return [res, 6 * input.len() - 5];
+    return #[res, 6 * input.len() - 5];
 }
 
-fn main() {
-    $dbg(solve(#embed_slice("input.txt")));
+fn day02::main() -> Day {
+    return Day::stc(day02::solve(#embed_slice("input.txt")));
 }

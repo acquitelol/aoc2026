@@ -1,26 +1,18 @@
 DAY ?= 01
 DAYS ?=
+REBUILD ?=
 
 default: day
 
-solutions/all: solutions/all.le
-	@ellec solutions/all.le -o solutions/all
+run: run.le
+	@ellec run.le -o run -z -O3 --silent -r
 
-all: solutions/all
-	solutions/all $(DAYS)
+all: run
+	./run
 
-day: solutions/$(DAY)/solution
-	@solutions/$(DAY)/solution
-
-solutions/$(DAY)/solution: solutions/$(DAY)/solution.le
-	@ellec solutions/$(DAY)/solution.le -o solutions/$(DAY)/solution -z -O3 --silent -r
-
-time:
-	hyperfine --warmup 100 'solutions/$(DAY)/solution' -i -N
-
-time-all: solutions/all.le
-	hyperfine --warmup 100 'solutions/all $(DAYS)' -i -N
-
+day: run
+	./run $(DAY)
+    
 .PHONY: clean
 clean:
 	rm -f $(DAY)/solution

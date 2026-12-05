@@ -1,6 +1,10 @@
 use std/prelude;
+use ../aoc;
 
-fn repeats(char[] s, u64 size) -> bool {
+namespace day04;
+global pub;
+
+fn day04::repeats(char[] s, u64 size) -> bool {
     for i: u64 = 0; i < size; i += 1 {
         first := '?';
 
@@ -14,30 +18,33 @@ fn repeats(char[] s, u64 size) -> bool {
     return true;
 }
 
-fn min_instr(char[] s) -> u64 {
+fn day04::min_instr(char[] s) {
     for size: u64 = 1; size < s.len(); size += 1 {
-        if repeats(s, size) { return size; }
+        if day04::repeats(s, size) { return size; }
     }
 
     return s.len();
 }
 
-fn solve(char[] input) {
+fn day04::solve(char[] input) {
     res: u64 = start: u64 = 0;
     big := []char;
 
     for i: u64 = 0; i < input.len(); i += 1 {
         if input.get_unchecked(i) == '\n' {
-            res += min_instr(big.slice_from(start));
+            res += day04::min_instr(big.slice_from(start));
             start = big.len();
         } else {
             big.push(input.get_unchecked(i));
         }
     }
 
-    return #[res + min_instr(big.slice_from(start)), min_instr(big)];
+    return #[
+        res + day04::min_instr(big.slice_from(start)), 
+        day04::min_instr(big)
+    ];
 }
 
-fn main() {
-    $dbg(solve(#embed_slice("input.txt")));
+fn day04::main() -> Day {
+    return Day::stc(day04::solve(#embed_slice("input.txt")));
 }

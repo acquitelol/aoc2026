@@ -1,6 +1,10 @@
 use std/prelude;
+use ../aoc;
 
-fn solve(string[] lines) {
+namespace day03;
+global pub;
+
+fn day03::solve(string[] lines) {
     rows, cols := $(lines.len(), lines[0].len());
     grid := Array::filled<bool>(rows * cols);
     trees := [](u64, u64);
@@ -13,7 +17,7 @@ fn solve(string[] lines) {
         }
     }
     
-    total := std::filled<i32[2]>();
+    total := std::filled<u64[2]>();
     has_tree := fn(bool[] grid, u64 cols, u64 r, u64 c) 
         c < cols && r * cols + c < grid.len() && grid.get_unchecked(r * cols + c);
         
@@ -34,6 +38,6 @@ fn solve(string[] lines) {
     return total;
 }
 
-fn main() {
-    $dbg(solve(#embed("input.txt").split("\n")));
+fn day03::main() -> Day {
+    return Day::stc(day03::solve(#embed("input.txt").split("\n")));
 }

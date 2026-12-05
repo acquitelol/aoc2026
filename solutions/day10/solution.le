@@ -1,0 +1,13 @@
+use std/prelude;
+use ../aoc;
+
+namespace day10;
+global pub;
+
+fn day10::solve(string[] lines) {
+    return #[0u64, 0];
+}
+
+fn day10::main() -> Day {
+    return Day::stc(day10::solve(#embed("sample.txt").split("\n")));
+}

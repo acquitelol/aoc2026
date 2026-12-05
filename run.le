@@ -1,0 +1,35 @@
+use std/prelude;
+use solutions/index;
+
+let days = [
+    day01::main, day02::main, day03::main, day04::main,
+    day05::main, day06::main, day07::main, day08::main,
+    day09::main, day10::main, day11::main, day12::main
+];
+
+fn main(string[] args) {
+    perf := Perf::new().with_attempts(1000);
+    
+    if (_, day := args.get(1)) && day := i32::parse(day) {
+        measure, output := perf
+            .with_label("Day {}".format(day))
+            .measure(days[day - 1]);
+
+        $printf("Day {}: {}", day, output);
+        return 0;
+    }
+    
+    sum := days.iter()
+        .enumerate()
+        .map_with(fn: {
+            measure, output := x1
+                .with_label("Day {}".format(it.x + 1))
+                .measure(it.y);
+
+            $printf("Day {}: {}\n{}", it.x + 1, output, "-".repeat(30));
+            return measure;
+        }, perf)
+        .sum();
+
+    $printf("All days ran in {}us", sum);
+}
