@@ -4,15 +4,15 @@ REBUILD ?=
 
 default: day
 
-run: run.le
-	@ellec run.le -o run -z -O3 --silent -r
+run: solutions/run.le
+	@ellec solutions/run.le -o solutions/run -z -O3 --silent -r
 
 all: run
-	./run
+	solutions/run
 
 day: run
-	./run $(DAY)
-    
+	solutions/run $(DAY)
+
 .PHONY: clean
 clean:
-	rm -f $(DAY)/solution
+	rm -f solutions/run
