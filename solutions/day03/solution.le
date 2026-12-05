@@ -39,5 +39,5 @@ fn day03::solve(string[] lines) {
 }
 
 fn day03::main() -> Day {
-    return Day::sta(day03::solve(#embed("input.txt").split("\n")));
+    return Day::stc(day03::solve(#embed("input.txt").split("\n")));
 }
