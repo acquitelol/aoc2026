@@ -32,18 +32,7 @@ fn day05::press(u64 n, (Op, u64, u64) button) -> u64 {
     if op == Op::Affine { return n * a + b; }
     if op == Op::Div { return n / a; }
     if n == 0 { return op == Op::Rep && a == 0 ? b : 0; }
-
-    base := op == Op::Oct ? 8u64 : 10;
-    result := 0u64;
-    place := 1u64;
-    while n > 0 {
-        d := n % base;
-        result += (d == a ? b : d) * place;
-        place *= 10;
-        n /= base;
-    }
-    
-    return result;
+    return op == Op::Oct ? n.to_base(8) : n.replace(a, b);
 }
 
 fn day05::solve(char[] line) {
