@@ -5,15 +5,15 @@ namespace day03;
 global pub;
 
 fn day03::solve(string[] lines) {
-    rows, cols := $(lines.len(), lines[0].len());
+    (rows, cols) := (lines.len(), lines[0].len());
     grid := Array::filled<bool>(rows * cols);
     trees := [](u64, u64);
     
     for i := 0u64; i < rows * cols; i += 1 {
-        r, c := $(i / cols, i % cols);
+        (r, c) := (i / cols, i % cols);
         if lines[r][c] == '#' { 
             grid[r * cols + c] = true;
-            trees.push($(r, c));
+            trees.push((r, c));
         }
     }
     
@@ -23,10 +23,10 @@ fn day03::solve(string[] lines) {
         
     for i := 0; i < trees.len(); i += 1 {
         for j := i + 1; j < trees.len(); j += 1 {
-            r1, c1 := trees.get_unchecked(i);
-            r2, c2 := trees.get_unchecked(j);
+            (r1, c1) := trees.get_unchecked(i);
+            (r2, c2) := trees.get_unchecked(j);
+            (dr, dc) := (r2 - r1, c2 - c1);
             if r2 <= r1 || c2 < c1 { continue; }
-            dr, dc := $(r2 - r1, c2 - c1);
     
             hit := has_tree(grid, cols, r1 + dc, c1 - dr)
                 && has_tree(grid, cols, r2 + dc, c2 - dr);

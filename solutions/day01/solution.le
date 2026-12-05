@@ -12,10 +12,10 @@ fn day01::solve<A>(Iterator<string, A> ids) {
     bottom := MinHeap::new<(u64, u64)>(fn: x1.y - x0.y);
 
     for id, count in f {
-        top.push($(id, count));
+        top.push((id, count));
         if top.len() > 3 { top.pop(); }
     
-        bottom.push($(id, count));
+        bottom.push((id, count));
         if bottom.len() > 3 { bottom.pop(); }
     }
 

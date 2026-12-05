@@ -9,18 +9,18 @@ enum Op { Affine, Div, Rep, Oct }
 fn day05::parse(char[] line) {
     buttons := Array::with_capacity<(Op, u64, u64)>(line.len());
 
-    for b in line.split_iter([' ']) {
-        if _, parsed := u64::maybe_parse(b.elements) {
-            buttons.push($$(Op::Affine, 10u64, parsed));
+    for b in line.split_iter([' ']).map(fn: it.slice(1, -1)) {
+        if (_, parsed) := u64::maybe_parse(b.elements) {
+            buttons.push((Op::Affine, 10u64, parsed));
         } else if b[0] == '*' || b[0] == '/' {
             v := u64::parse(b.slice_from(1).elements);
-            buttons.push($$(b[0] == '*' ? Op::Affine : Op::Div, v, 0u64));
+            buttons.push((b[0] == '*' ? Op::Affine : Op::Div, v, 0u64));
         } else if b.elements == "bksp" {
-            buttons.push($$(Op::Div, 10u64, 0u64));
+            buttons.push((Op::Div, 10u64, 0u64));
         } else if b.elements == "oct" {
-            buttons.push($$(Op::Oct, 0u64, 0u64));
+            buttons.push((Op::Oct, 0u64, 0u64));
         } else if b.contains('-') {
-            buttons.push($$(Op::Rep, #cast(u64, b[0] - '0'), #cast(u64, b[3] - '0')));
+            buttons.push((Op::Rep, #cast(u64, b[0] - '0'), #cast(u64, b[3] - '0')));
         }
     }
     
@@ -28,7 +28,7 @@ fn day05::parse(char[] line) {
 }
 
 fn day05::press(u64 n, (Op, u64, u64) button) -> u64 {
-    op, a, b := button;
+    (op, a, b) := button;
     if op == Op::Affine { return n * a + b; }
     if op == Op::Div { return n / a; }
     if n == 0 { return op == Op::Rep && a == 0 ? b : 0; }
@@ -36,7 +36,7 @@ fn day05::press(u64 n, (Op, u64, u64) button) -> u64 {
 }
 
 fn day05::solve(char[] line) {
-    buttons := day05::parse(line.filter(fn: it != '[' && it != ']'));
+    buttons := day05::parse(line);
     total: u64[2] = std::filled();
 
     dist: u64[10_000] = std::filled();
@@ -45,7 +45,7 @@ fn day05::solve(char[] line) {
     queue := Deque::new<u64>();
     queue.push_back(0u64);
 
-    while _, n := queue.pop_front() {
+    while (_, n) := queue.pop_front() {
         total[1] += n;
         total[0] += dist[n] <= 4 ? n : 0;
 
