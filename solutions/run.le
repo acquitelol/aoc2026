@@ -12,6 +12,7 @@ fn main(string[] args) {
     
     if (_, day := args.get(1)) && day := i32::parse(day) {
         measure, output := perf
+            .with_attempts(1)
             .with_label("Day {}".format(day))
             .measure(days[day - 1]);
 

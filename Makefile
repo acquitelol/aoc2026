@@ -1,16 +1,15 @@
 DAY ?= 01
 DAYS ?=
-REBUILD ?=
 
 default: day
 
-run: solutions/run.le
+solutions/run: solutions/run.le
 	@ellec solutions/run.le -o solutions/run -z -O3 --silent -r
 
-all: run
+all: solutions/run
 	solutions/run
 
-day: run
+day: solutions/run
 	solutions/run $(DAY)
 
 .PHONY: clean

@@ -4,10 +4,85 @@ use ../aoc;
 namespace day05;
 global pub;
 
-fn day05::solve(string[] lines) {
-    return #[0u64, 0];
+fn day05::to_octal(u64 n) -> string {
+    if n == 0 { return "0"; }
+    result := "";
+    value := n;
+
+    while value > 0 {
+        result = "{}".format(value % 8) <> result;
+        value /= 8;
+    }
+
+    return result;
+}
+
+fn day05::press(u64 n, string button) -> i64 {
+    if i64::try_parse(button, &0i64) {
+        return n != 0 ? i64::parse("{}{}".format(n, button)) : i64::parse(button);
+    }
+
+    if button.starts_with("*") {
+        return n * i64::parse(button.slice(1, button.len()));
+    }
+
+    if button.starts_with("/") {
+        return n / i64::parse(button.slice(1, button.len()));
+    }
+
+    if button.contains("->") {
+        a, b := button.split("->");
+        return i64::parse("{}".format(n).replace(a, b));
+    }
+
+    if button == "oct" {
+        return i64::parse(day05::to_octal(n));
+    }
+
+    if button == "bksp" {
+        return n / 10;
+    }
+}
+
+fn day05::solve(string line) {
+    buttons := line.split_iter(" ")
+        .map(fn: it.replace("[", "").replace("]", ""))
+        .collect();
+    reachable := HashSet::new<u64>();
+    current := HashSet::new<u64>();
+
+    reachable.add(0);
+    current.add(0);
+
+    p1 := 0u64;
+    presses := 0;
+
+    while !current.is_empty() {
+        next := HashSet::new<u64>();
+
+        for n in current {
+            for button in buttons {
+                value := day05::press(n, button);
+                if value > 9999 { value = n; }
+
+                if !reachable.contains(value) {
+                    reachable.add(value);
+                    next.add(value);
+                }
+            }
+        }
+
+        if presses == 2 {
+            p1 = reachable.iter().sum();
+        }
+
+        current = next;
+        presses += 1;
+    }
+
+    return #[p1, reachable.iter().sum()];
 }
 
 fn day05::main() -> Day {
-    return Day::sta(day05::solve(#embed("sample.txt").split("\n")));
+    return Day::sta(day05::solve(#embed("input.txt").split_iter("\n").next()!));
 }

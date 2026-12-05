@@ -17,8 +17,8 @@ fn Day::sta(u64[2] sta) {
 
 fn Day::__fmt__(Day self, u64 nesting) {
     if self.is_dyn {
-        return self.dyn.__fmt__(nesting);
+        return "Day::dynamic({})".format(self.dyn);
     } else {
-        return self.sta.__fmt__(nesting);
+        return "Day::static({})".format(self.sta);
     }
 }
