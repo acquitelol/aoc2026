@@ -100,7 +100,7 @@ This gives you 3 equations to solve, with 2 unknowns, `x` and `y`:
 - `|x - 29| + |y - 59| = b`
 - `|x - 56| + |y - 35| = c`
 
-The problem space is so small here that you can brute force.
+The problem space is so small here that you can brute force, but this is wrong:
 
 ```rs
 res := (0u64, 0u64);
@@ -121,6 +121,133 @@ You can simply try every point within a `60x60` grid and check whether the manha
 
 Now, you're not quite done. I originally got a wrong answer doing this, and assumed it could be an off-by-one error and so added `1` to both `x` and `y`, and this happened to work for my input, but does not work for any arbitrary input.
 
-This is because, geometrically, the solution lies within `(29, 49)` and `(39, 59)`, all points which contain the same manhattan distance as the solution. This is because 3 manhattan distance points do not necessarily determine a point uniquely.
+This is because, geometrically, the solution lies within `(29, 49)` and `(39, 59)`, all points which contain the same manhattan distance as the solution. This is because 3 manhattan distance points do not necessarily determine a point uniquely, but the grid is rigid, so the three points _do_ uniquely determine one exact transform.
 
-[how do you find the coordinates uniquely rather than within a range]
+So, therefore I do it this way instead, in pseudocode:
+
+1. Let `n = sqrt(graph.size())`, since the lights form a large, square grid, and so if there are `N` lights in total, then the side length `n` is equal to `sqrt(N)`
+
+- This is important because, in an `NxN` grid, the opposite corners are `2(n - 1)` apart, and two _adjacent_ corners are `n - 1` apart.
+
+3. Pick any corner `A`, then run BFS from it.
+4. Pick any corner `B` _adjacent_ to `A`, then run BFS on it. You can find it to be adjacent by checking whether the distance from `A` to it is equal to `n - 1`.
+
+In my solution, steps 3 and 4 are done like:
+
+```rs
+ca := graph.keys()
+    .find_with(fn: x1[it].size() == 2, graph)
+    .map_with(fn: day06::bfs(x1, it), graph)!;
+
+cb := graph.keys()
+    .find_with(fn: {
+        (graph, ca, n) := x1;
+        return graph[it].size() == 2 && ca[it] == n - 1;
+    }, (graph, ca, n))
+    .map_with(fn: day06::bfs(x1, it), graph)!;
+```
+
+5. Give every light local coordinates, where `A` is at `(0, 0)` and `B` is at `(n - 1, 0)`.
+
+This is done by:
+
+- For a light at `(x, y)`:
+  - `dist_a = x + y`
+  - `dist_b = ((n - 1) - x) + y`
+
+Since the distance from `(0, 0)` to `a` is `x` columns across && `y` rows down, so the distance to a is `x + y`, and the same is true for `b`, which is at `((n - 1) - x) + y` instead.
+
+Solve for `x` and `y`:
+
+`dist_a - dist_b = x - (n - 1 - x) = 2x - (n - 1)`
+=> `dist_a - dist_b + (n - 1) = 2x`
+=> `(dist_a - dist_b + n - 1) / 2 = x`
+
+and then:
+
+`dist_a = x + y = (dist_a - dist_b + n - 1) / 2 + y`
+=> `y = dist_a - x`
+
+So:
+
+`x = (dist_a - dist_b + n - 1) / 2`
+`y = dist_a - x`
+
+The `day06::local` function essentially retrieves the points in this way:
+
+```rs
+fn day06::local(u64 a, u64 b, u64 n) -> (u64, u64) {
+    x := (a - b + n - 1) / 2;
+    y := a - x;
+    return (x, y);
+}
+```
+
+This puts corner `A` at `(0, 0)` and `B` at `(n - 1, 0)`.
+
+6. Take the local coordinates of the lights 1, 2, and 3, and then take all 8 orientations.
+
+- Each orientation is a variant of whether to swap (true, false), `+-x`, and `+-y`.
+
+```rs
+(la, lb, lc) := (1..=3)
+    .map_with(fn: day06::local(x1.x[it], x1.y[it], x1.z), (ca, cb, n))
+    .collect();
+orient := fn(bool swap, (i32, i32) s, (u64, u64) p)
+    (s.x * (swap ? p.x : p.y), s.y * (swap ? p.y : p.x));
+
+for swap in (0..2).map(fn: #cast(bool, it)) {
+    for sx := -1; sx <= 1; sx += 2 {
+        for sy := -1; sy <= 1; sy += 2 {
+            oa := orient(swap, (sx, sy), la);
+            ob := orient(swap, (sx, sy), lb);
+            oc := orient(swap, (sx, sy), lc);
+            ...
+        }
+    }
+}
+```
+
+7. Then, for each orientation, set the translation to `target_a - orientation_a`
+8. If lights `b` and `c` also happen to land at the target coordinates, then this is the valid point.
+
+In code:
+
+```rs
+(a, b, c) := ((47, 30), (29, 59), (56, 35));
+
+for swap in (0..2).map(fn: #cast(bool, it)) {
+    for sx := -1; sx <= 1; sx += 2 {
+        for sy := -1; sy <= 1; sy += 2 {
+            ...
+            (tx, ty) := (a.x - oa.x, a.y - oa.y);
+
+            if ob.x + tx == b.x && ob.y + ty == b.y
+                && oc.x + tx == c.x && oc.y + ty == c.y
+            {
+                ... // This is the coordinate we're looking for!
+            }
+        }
+    }
+}
+```
+
+9. For the valid coordinate, take the orientation, and translate by the known correct translation:
+
+```rs
+ot := orient(swap, (sx, sy), target);
+return (part1, (ot.x + tx, ot.y + ty));
+```
+
+This is your correct answer!
+
+# Runtime speed
+
+On my machine, this solution runs in:
+
+```sh
+Day 6 ran in 6414.853305us (1000 attempts)
+Day 6: Day::Hybrid((1555, (30, 50)))
+```
+
+for both parts.
