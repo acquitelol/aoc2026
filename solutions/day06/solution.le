@@ -5,7 +5,7 @@ namespace day06;
 global pub;
 
 fn day06::bfs(DefaultMap<u64, HashSet<u64> *> *graph, u64 start) {
-    dist := $map(#[(start, 0)]);
+    dist := $map(#[(start, 0u64)]);
     queue := Deque::new<u64>();
     queue.push_back(start);
 
