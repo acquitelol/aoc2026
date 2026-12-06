@@ -27,7 +27,7 @@ I also then have a BFS function which is used throughout the code for both parts
 
 # Part 1
 
-### 1. Find the corners in the grid.
+#### 1. Find the corners in the grid.
 
 Every light in the grid has a certain number of neighbors depending on its placement within it.
 
@@ -37,7 +37,7 @@ Every light in the grid has a certain number of neighbors depending on its place
 
 Therefore, a node with exactly 2 neighbors _must_ be a corner.
 
-### 2. After finding all of the corners in the grid, run BFS on each corner to get the array of distances. This is not necessarily the shortest path, but rather the shortest _paths_ to each other node.
+#### 2. After finding all of the corners in the grid, run BFS on each corner to get the array of distances. This is not necessarily the shortest path, but rather the shortest _paths_ to each other node.
 
 This gives you _four distance arrays_, one for each corner. Something notable here is that the middle of a square grid is equidistant from all four corners.
 
@@ -100,7 +100,9 @@ This gives you 3 equations to solve, with 2 unknowns, `x` and `y`:
 - `|x - 29| + |y - 59| = b`
 - `|x - 56| + |y - 35| = c`
 
-The problem space is so small here that you can brute force, but this is wrong:
+## Wrong solution
+
+In theory, the problem space is so small here that you can brute force and this was my initial solution:
 
 ```rs
 res := (0u64, 0u64);
@@ -119,21 +121,23 @@ for ((done, x) := (false, 0); !done && x < 60 ; x += 1) {
 
 You can simply try every point within a `60x60` grid and check whether the manhattan distance is equal to the BFS distance for all 3 points/lights. If so, then you've found your coordinates. You're done!
 
-Now, you're not quite done. I originally got a wrong answer doing this, and assumed it could be an off-by-one error and so added `1` to both `x` and `y`, and this happened to work for my input, but does not work for any arbitrary input.
+## Correct solution
+
+Carrying on from the wrong solution, you're not quite done. I originally got a wrong answer doing this, and assumed it could be an off-by-one error and so added `1` to both `x` and `y`, and this happened to work for my input, but does not work for any arbitrary input.
 
 This is because, geometrically, the solution lies within `(29, 49)` and `(39, 59)`, all points which contain the same manhattan distance as the solution. This is because 3 manhattan distance points do not necessarily determine a point uniquely, but the grid is rigid, so the three points _do_ uniquely determine one exact transform.
 
-So, therefore I do it this way instead, in pseudocode:
+So, therefore I do it this way instead:
 
-### 1. Let `n = sqrt(graph.size())`, since the lights form a large, square grid, and so if there are `N` lights in total, then the side length `n` is equal to `sqrt(N)`
+#### 1. Let `n = sqrt(graph.size())`, since the lights form a large, square grid, and so if there are `N` lights in total, then the side length `n` is equal to `sqrt(N)`
 
 - This is important because, in an `NxN` grid, the opposite corners are `2(n - 1)` apart, and two _adjacent_ corners are `n - 1` apart.
 
-### 2. Pick any corner `A`, then run BFS from it.
+#### 2. Pick any corner `A`, then run BFS from it.
 
-### 3. Pick any corner `B` _adjacent_ to `A`, then run BFS on it. You can find it to be adjacent by checking whether the distance from `A` to it is equal to `n - 1`.
+#### 3. Pick any corner `B` _adjacent_ to `A`, then run BFS on it. You can find it to be adjacent by checking whether the distance from `A` to it is equal to `n - 1`.
 
-In my solution, steps 3 and 4 are done like:
+In my solution, steps 2 and 3 are done like:
 
 ```rs
 ca := graph.keys()
@@ -148,7 +152,7 @@ cb := graph.keys()
     .map_with(fn: day06::bfs(x1, it), graph)!;
 ```
 
-### 4. Give every light local coordinates, where `A` is at `(0, 0)` and `B` is at `(n - 1, 0)`.
+#### 4. Give every light local coordinates, where `A` is at `(0, 0)` and `B` is at `(n - 1, 0)`.
 
 This is done by:
 
@@ -186,7 +190,7 @@ fn day06::local(u64 a, u64 b, u64 n) -> (u64, u64) {
 
 This puts corner `A` at `(0, 0)` and `B` at `(n - 1, 0)`.
 
-### 5. Take the local coordinates of the lights 1, 2, and 3, and then take all 8 orientations.
+#### 5. Take the local coordinates of the lights 1, 2, and 3, and then take all 8 orientations.
 
 - Each orientation is a variant of whether to swap (true, false), `+-x`, and `+-y`.
 
@@ -209,9 +213,9 @@ for swap in (0..2).map(fn: #cast(bool, it)) {
 }
 ```
 
-### 6. Then, for each orientation, set the translation to `target_a - orientation_a`
+#### 6. Then, for each orientation, set the translation to `target_a - orientation_a`
 
-### 7. If lights `b` and `c` also happen to land at the target coordinates, then this is the valid point.
+#### 7. If lights `b` and `c` also happen to land at the target coordinates, then this is the valid point.
 
 In code:
 
@@ -234,9 +238,11 @@ for swap in (0..2).map(fn: #cast(bool, it)) {
 }
 ```
 
-### 8. For the valid coordinate, take the orientation, and translate by the known correct translation:
+#### 8. For the valid coordinate, take the orientation, and translate by the known correct translation:
 
 ```rs
+target := day06::local(ca[2026], cb[2026], n);
+...
 ot := orient(swap, (sx, sy), target);
 return (part1, (ot.x + tx, ot.y + ty));
 ```
