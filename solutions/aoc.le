@@ -1,24 +1,55 @@
 use std/prelude;
 global pub;
 
+enum DayTag {
+    Dynamic,
+    Static,
+    Tuple2,
+    Tuple3,
+    Hybrid
+}
+
 struct Day @nofmt {
-    bool is_dyn,
-    @unused u64[] dyn,
-    @unused u64[2] stc,
+    DayTag tag,
+    @unused u64[] *a,
+    @unused u64[2] *b,
+    @unused (u64, u64) *c,
+    @unused (u64, u64, u64) *d,
+    @unused (u64, (u64, u64)) *e,
 }
 
-fn Day::dyn(u64[] dyn) {
-    return Day { dyn, is_dyn = true };
+fn Day::Dynamic(u64[] a) {
+    return Day { a = Box::new(a).to_ptr(), tag = DayTag::Dynamic };
 }
 
-fn Day::stc(u64[2] stc) {
-    return Day { stc, is_dyn = false };
+fn Day::Static(u64[2] b) {
+    return Day { b = Box::new(b).to_ptr(), tag = DayTag::Static };
+}
+
+fn Day::Tuple2((u64, u64) c) {
+    return Day { c = Box::new(c).to_ptr(), tag = DayTag::Tuple2 };
+}
+
+fn Day::Tuple3((u64, u64, u64) d) {
+    return Day { d = Box::new(d).to_ptr(), tag = DayTag::Tuple3 };
+}
+
+fn Day::Hybrid((u64, (u64, u64)) e) {
+    return Day { e = Box::new(e).to_ptr(), tag = DayTag::Hybrid };
 }
 
 fn Day::__fmt__(Day self, u64 nesting) {
-    if self.is_dyn {
-        return "Day::dynamic({})".format(self.dyn);
+    if self.tag == DayTag::Dynamic {
+        return "Day::Dynamic({})".format(*self.a);
+    } else if self.tag == DayTag::Static {
+        return "Day::Static({})".format(*self.b);
+    } else if self.tag == DayTag::Tuple2 {
+        return "Day::Tuple2({})".format(*self.c);
+    } else if self.tag == DayTag::Tuple3 {
+        return "Day::Tuple3({})".format(*self.d);
+    } else if self.tag == DayTag::Hybrid {
+        return "Day::Hybrid({})".format(*self.e);
     } else {
-        return "Day::static({})".format(self.stc);
+        $die();
     }
 }

@@ -23,5 +23,5 @@ fn day01::solve<A>(Iterator<string, A> ids) {
 }
 
 fn day01::main() -> Day {
-    return Day::dyn(day01::solve(#embed("input.txt").split_iter("\n")));
+    return Day::Dynamic(day01::solve(#embed("input.txt").split_iter("\n")));
 }

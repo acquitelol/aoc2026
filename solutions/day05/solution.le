@@ -61,5 +61,5 @@ fn day05::solve(char[] line) {
 }
 
 fn day05::main() -> Day {
-    return Day::stc(day05::solve(#embed_slice("input.txt").split_iter(['\n']).next()!));
+    return Day::Static(day05::solve(#embed_slice("input.txt").split_iter(['\n']).next()!));
 }
