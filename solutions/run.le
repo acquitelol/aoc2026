@@ -7,30 +7,46 @@ let days = [
     day09::main, day10::main, day11::main, day12::main
 ];
 
-fn main(string[] args) {
-    perf := Perf::new().with_attempts(1000);
-    
-    if ((_, day) := args.get(1)) && day := i32::parse(day) {
-        (measure, output) := perf
-            .with_attempts(1)
-            .with_label("Day {}".format(day))
-            .measure(days[day - 1]);
 
-        $printf("Day {}: {}", day, output);
+fn main(string[] args) {
+    program := args.remove(0).expect("program");
+    kind := args.remove(0)
+        .expect("usage: {} [kind: all, <day>] [attempts = 1000]".format(program));
+    attempts := args.remove(0).map(i32::parse).unwrap_or(1000);
+    perf := Perf::new().with_attempts(attempts);
+    
+    if kind != "all" {
+        day := i32::parse(kind);
+        cb := days[day - 1];
+
+        if attempts > 1 {
+            perf.with_label("Day {}".format(day)).measure(cb);   
+        }
+        
+        $printf("Day {}: {}", day, cb());
         return 0;
     }
     
     sum := days.iter()
         .enumerate()
         .map_with(fn: {
-            (measure, output) := x1
-                .with_label("Day {}".format(it.x + 1))
-                .measure(it.y);
+            (i, cb) := it;
 
-            $printf("Day {}: {}\n{}", it.x + 1, output, "-".repeat(30));
-            return measure;
+            if x1.attempts > 1 {
+                (measure, output) := x1
+                    .with_label("Day {}".format(i + 1))
+                    .measure(cb);
+    
+                $printf("Day {}: {}\n{}", it.x + 1, output, "-".repeat(30));
+                return measure;
+            } else {
+                $printf("Day {}: {}", it.x + 1, cb());
+                return 0;
+            }
         }, perf)
         .sum();
 
-    $printf("All days ran in {}us", sum);
+    if attempts > 1 {
+        $printf("All days ran in {}us", sum);
+    }
 }
