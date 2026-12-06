@@ -23,10 +23,6 @@ fn day06::bfs(DefaultMap<u64, HashSet<u64> *> *graph, u64 start) {
     return dist;
 }
 
-fn day06::manhattan((i32, i32) a, (i32, i32) b) -> u64 {
-    return math::abs_diff(a.x, b.x) + math::abs_diff(a.y, b.y);
-}
-
 fn day06::solve(string[] lines) {
     graph := DefaultMap::new<u64>(fn() HashSet::new<u64>());
 
@@ -67,13 +63,13 @@ fn day06::solve(string[] lines) {
     (a, b, c) := (d1[2026], d2[2026], d3[2026]);
     res := (0u64, 0u64);
 
-    for ((hit, x) := (false, 0); x <= 60 && !hit; x += 1) {
+    for ((done, x) := (false, 0); x <= 60 && !done; x += 1) {
         for y := 0; y <= 60; y += 1 {
             if [p1, p2, p3].iter().zip([a, b, c])
-                .all_with(fn: day06::manhattan(x1, it.x) == it.y, (x, y))
+                .all_with(fn: x1.manhattan(it.x) == it.y, (x, y))
             {
                 res = (x + 1, y + 1);
-                hit = true;
+                done = true;
             }
         }
     }

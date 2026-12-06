@@ -53,3 +53,7 @@ fn Day::__fmt__(Day self, u64 nesting) {
         $die();
     }
 }
+
+fn Tuple::manhattan<T>((T, T) a, (T, T) b) -> T {
+    return math::abs_diff(a.x, b.x) + math::abs_diff(a.y, b.y);
+}
