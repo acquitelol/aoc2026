@@ -140,15 +140,12 @@ So, therefore I do it this way instead:
 In my solution, steps 2 and 3 are done like:
 
 ```rs
-ca := graph.keys()
+corner_a := graph.keys()
     .find_with(fn: x1[it].size() == 2, graph)
     .map_with(fn: day06::bfs(x1, it), graph)!;
 
-cb := graph.keys()
-    .find_with(fn: {
-        (graph, ca, n) := x1;
-        return graph[it].size() == 2 && ca[it] == n - 1;
-    }, (graph, ca, n))
+corner_b := graph.keys()
+    .find_with(fn: x1.x[it].size() == 2 && x1.y[it] == x1.z - 1, (graph, corner_a, n))
     .map_with(fn: day06::bfs(x1, it), graph)!;
 ```
 
@@ -195,8 +192,8 @@ This puts corner `A` at `(0, 0)` and `B` at `(n - 1, 0)`.
 - Each orientation is a variant of whether to swap (true, false), `+-x`, and `+-y`.
 
 ```rs
-(la, lb, lc) := (1..=3)
-    .map_with(fn: day06::local(x1.x[it], x1.y[it], x1.z), (ca, cb, n))
+(local_a, local_b, local_c) := (1..=3)
+    .map_with(fn: day06::local(x1.x[it], x1.y[it], x1.z), (corner_a, corner_b, n))
     .collect();
 orient := fn(bool swap, (i32, i32) s, (u64, u64) p)
     (s.x * (swap ? p.x : p.y), s.y * (swap ? p.y : p.x));
@@ -204,9 +201,9 @@ orient := fn(bool swap, (i32, i32) s, (u64, u64) p)
 for swap in (0..2).map(fn: #cast(bool, it)) {
     for sx := -1; sx <= 1; sx += 2 {
         for sy := -1; sy <= 1; sy += 2 {
-            oa := orient(swap, (sx, sy), la);
-            ob := orient(swap, (sx, sy), lb);
-            oc := orient(swap, (sx, sy), lc);
+            orient_a := orient(swap, (sx, sy), la);
+            orient_b := orient(swap, (sx, sy), lb);
+            orient_c := orient(swap, (sx, sy), lc);
             ...
         }
     }
@@ -226,10 +223,10 @@ for swap in (0..2).map(fn: #cast(bool, it)) {
     for sx := -1; sx <= 1; sx += 2 {
         for sy := -1; sy <= 1; sy += 2 {
             ...
-            (tx, ty) := (a.x - oa.x, a.y - oa.y);
+            (tx, ty) := (a.x - orient_a.x, a.y - orient_a.y);
 
-            if ob.x + tx == b.x && ob.y + ty == b.y
-                && oc.x + tx == c.x && oc.y + ty == c.y
+            if orient_b.x + tx == b.x && orient_b.y + ty == b.y
+                && orient_c.x + tx == c.x && orient_c.y + ty == c.y
             {
                 ... // This is the coordinate we're looking for!
             }
@@ -241,7 +238,7 @@ for swap in (0..2).map(fn: #cast(bool, it)) {
 #### 8. For the valid coordinate, take the orientation, and translate by the known correct translation:
 
 ```rs
-target := day06::local(ca[2026], cb[2026], n);
+target := day06::local(corner_a[2026], corner_b[2026], n);
 ...
 ot := orient(swap, (sx, sy), target);
 return (part1, (ot.x + tx, ot.y + ty));
