@@ -159,19 +159,19 @@ Since the distance from `(0, 0)` to `a` is `x` columns across && `y` rows down, 
 
 Solve for `x` and `y`:
 
-`dist_a - dist_b = x - (n - 1 - x) = 2x - (n - 1)`
-=> `dist_a - dist_b + (n - 1) = 2x`
-=> `(dist_a - dist_b + n - 1) / 2 = x`
+- `dist_a - dist_b = x - (n - 1 - x) = 2x - (n - 1)`
+- => `dist_a - dist_b + (n - 1) = 2x`
+- => `(dist_a - dist_b + n - 1) / 2 = x`
 
 and then:
 
-`dist_a = x + y = (dist_a - dist_b + n - 1) / 2 + y`
-=> `y = dist_a - x`
+- `dist_a = x + y = (dist_a - dist_b + n - 1) / 2 + y`
+- => `y = dist_a - x`
 
 So:
 
-`x = (dist_a - dist_b + n - 1) / 2`
-`y = dist_a - x`
+- `x = (dist_a - dist_b + n - 1) / 2`
+- `y = dist_a - x`
 
 The `day06::local` function essentially retrieves the points in this way:
 
