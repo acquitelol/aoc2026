@@ -67,6 +67,8 @@ dists.iter().all_with(
 
 In other words: `forall c in corners, dist(c, start) = N - 1`, so if this is true, then you are at the center.
 
+To summarize, at the center node, the manhattan distance (obtained via BFS) from the node to all corners is the same, where each corner is a node which has exactly 2 edges.
+
 # Part 2
 
 Alright, so this one actually just so happened to be correct for my input, and there is a mistake that I will address, but the bulk of my solution is still valid so I will explain it.
