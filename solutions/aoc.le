@@ -57,3 +57,9 @@ fn Day::__fmt__(Day self, u64 nesting) {
 fn Tuple::manhattan<T>((T, T) a, (T, T) b) -> T {
     return math::abs_diff(a.x, b.x) + math::abs_diff(a.y, b.y);
 }
+
+// fast way to slice a string when all you care about is the starting place
+// since string::len() is O(n), this is the only way to get fast code for this
+fn string::slice_up<T>(string self, T other) {
+    return self + #cast(string, other);
+}

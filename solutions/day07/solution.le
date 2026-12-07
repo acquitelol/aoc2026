@@ -4,10 +4,73 @@ use ../aoc;
 namespace day07;
 global pub;
 
-fn day07::solve(string[] lines) {
-    return #[0u64, 0];
+fn day07::num(string s) -> f64 {
+    return u64::parse(s[0] == '+' ? s.slice_up(1) : s);
+}
+
+fn day07::elim(
+    DefaultMap<string, f64> a, 
+    DefaultMap<string, f64> b, 
+    string p
+) {
+    f := a[p];
+    if math::abs(f) <= 1e-6 {
+        return;
+    }
+
+    for k in b.keys() {
+        a[k] -= f * b[k];
+    }
+}
+
+fn day07::solve(Iterator<string, DoubleEnded> lines) {
+    rows := DefaultMap::new<string>(fn: DefaultMap::new<string>(fn: 0.0f64));
+    pivots := []string;
+
+    for line in lines.filter(fn: it != "").map(fn: it.split(" ")) {
+        row := DefaultMap::new<string>(fn: 0.0f64);
+        name := line[0];
+
+        if line[2] == "at" {
+            (a, b) := line[3].split(",").map(day07::num);
+            row[name] = 1.0;
+            row["#x"] = a;
+            row["#y"] = b;
+        } else if line[3] == "from" {
+            (a, b) := line[2].split(",").map(day07::num);
+            other := line[4];
+            row[name] = 1.0;
+            row[other] = -1.0;
+            row["#x"] = a;
+            row["#y"] = b;
+        } else if line[2] == "between" {
+            row[name] = 2.0;
+            row[line[3]] -= 1.0;
+            row[line[5]] -= 1.0;
+        }
+
+        for q in pivots {
+            day07::elim(row, rows[q], q);
+        }
+
+        p := row.keys()
+            .find_with(fn: it[0] != '#' && math::abs(x1[it]) > 1e-6, row)!;
+
+        c := row[p];
+        for k in row.keys() { row[k] /= c; }
+
+        for q in pivots {
+            day07::elim(rows[q], row, q == p ? "" : p);
+        }
+
+        rows[p] = row;
+        pivots.push(p);
+    }
+
+    (shovel, x) := (rows["SHOVEL"], rows["X"]);
+    return [shovel["#x"], shovel["#y"], x["#x"], x["#y"]].map(fn: #cast(u64, it));
 }
 
 fn day07::main() -> Day {
-    return Day::Static(day07::solve(#embed("sample.txt").split("\n")));
+    return Day::Dynamic(day07::solve(#embed("input.txt").split_iter("\n")));
 }
