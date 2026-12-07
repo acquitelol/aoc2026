@@ -4,19 +4,32 @@ use ../aoc;
 namespace day07;
 global pub;
 
+let day07::ids = HashMap::new<string, u64>();
+let day07::next_id = 0;
+
+fn day07::intern(string s) -> u64 {
+    if day07::ids.contains_key(s) {
+        return day07::ids[s];
+    }
+
+    id := day07::next_id;
+    day07::next_id += 1;
+    day07::ids[s] = id;
+    return id;
+}
+
+let x = day07::intern("#x");
+let y = day07::intern("#y");
+
 fn day07::num(string s) -> f64 {
     return i64::parse(s[0] == '+' ? s.slice_up(1) : s);
 }
 
-fn day07::add(HashMap<string, f64> *m, string k, f64 delta) {
+fn day07::add(HashMap<u64, f64> *m, u64 k, f64 delta) {
     m[k] = m.get_or_insert(k, 0.0) + delta;
 }
 
-fn day07::elim(
-    HashMap<string, f64> *a,
-    HashMap<string, f64> *b,
-    string p
-) {
+fn day07::elim(HashMap<u64, f64> *a, HashMap<u64, f64> *b, u64 p) {
     f := a.get(p).unwrap_or(0.0);
     if math::abs(f) <= 1e-6 {
         return;
@@ -28,28 +41,28 @@ fn day07::elim(
 }
 
 fn day07::solve(Iterator<string, DoubleEnded> lines) {
-    rows := HashMap::new<string, HashMap<string, f64> *>();
-    pivots := []string;
+    rows := HashMap::new<u64, HashMap<u64, f64> *>();
+    pivots := []u64;
 
     for line in lines.filter(fn: it != "").map(fn: it.split(" ")) {
-        row := HashMap::new<string, f64>();
-        name := line[0];
+        row := HashMap::new<u64, f64>();
+        name := day07::intern(line[0]);
 
         if line[2] == "at" {
             (a, b) := line[3].split(",").map(day07::num);
             row[name] = 1.0;
-            row["#x"] = a;
-            row["#y"] = b;
+            row[x] = a;
+            row[y] = b;
         } else if line[3] == "from" {
             (a, b) := line[2].split(",").map(day07::num);
             day07::add(row, name, 1.0);
-            day07::add(row, line[4], -1.0);   // add, so name == other can't clobber
-            row["#x"] = a;
-            row["#y"] = b;
+            day07::add(row, day07::intern(line[4]), -1.0);   // add, so name == other can't clobber
+            row[x] = a;
+            row[y] = b;
         } else if line[2] == "between" {
             day07::add(row, name, 2.0);
-            day07::add(row, line[3], -1.0);
-            day07::add(row, line[5], -1.0);
+            day07::add(row, day07::intern(line[3]), -1.0);
+            day07::add(row, day07::intern(line[5]), -1.0);
         } else {
             continue;
         }
@@ -59,7 +72,7 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
         }
 
         p := row.keys()
-            .find_with(fn: it[0] != '#' && math::abs(x1[it]) > 1e-6, row)!;
+            .find_with(fn: it != x && it != y && math::abs(x1[it]) > 1e-6, row)!;
 
         c := row[p];
         for k in row.keys() { row[k] /= c; }
@@ -72,9 +85,10 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
         pivots.push(p);
     }
 
-    (shovel, x) := (rows["SHOVEL"], rows["X"]);
-    return [shovel["#x"], shovel["#y"], x["#x"], x["#y"]]
-        .map(fn: #cast(u64, math::round(it)));
+    (shovel, X) := #["SHOVEL", "X"].iter().map(day07::intern)
+        .map_with(fn: x1[it], rows).collect();
+    
+    return [shovel[x], shovel[y], X[x], X[y]].map(fn: #cast(u64, it));
 }
 
 fn day07::main() -> Day {
