@@ -5,30 +5,34 @@ namespace day07;
 global pub;
 
 fn day07::num(string s) -> f64 {
-    return u64::parse(s[0] == '+' ? s.slice_up(1) : s);
+    return i64::parse(s[0] == '+' ? s.slice_up(1) : s);
+}
+
+fn day07::add(HashMap<string, f64> *m, string k, f64 delta) {
+    m[k] = m.get_or_insert(k, 0.0) + delta;
 }
 
 fn day07::elim(
-    DefaultMap<string, f64> *a, 
-    DefaultMap<string, f64> *b, 
+    HashMap<string, f64> *a,
+    HashMap<string, f64> *b,
     string p
 ) {
-    f := a[p];
+    f := a.get(p).unwrap_or(0.0);
     if math::abs(f) <= 1e-6 {
         return;
     }
 
     for k in b.keys() {
-        a[k] -= f * b[k];
+        day07::add(a, k, -f * b[k]);
     }
 }
 
 fn day07::solve(Iterator<string, DoubleEnded> lines) {
-    rows := DefaultMap::new<string>(fn: DefaultMap::new<string>(fn: 0.0f64));
+    rows := HashMap::new<string, HashMap<string, f64> *>();
     pivots := []string;
 
     for line in lines.filter(fn: it != "").map(fn: it.split(" ")) {
-        row := DefaultMap::new<string>(fn: 0.0f64);
+        row := HashMap::new<string, f64>();
         name := line[0];
 
         if line[2] == "at" {
@@ -38,15 +42,16 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
             row["#y"] = b;
         } else if line[3] == "from" {
             (a, b) := line[2].split(",").map(day07::num);
-            other := line[4];
-            row[name] = 1.0;
-            row[other] = -1.0;
+            day07::add(row, name, 1.0);
+            day07::add(row, line[4], -1.0);   // add, so name == other can't clobber
             row["#x"] = a;
             row["#y"] = b;
         } else if line[2] == "between" {
-            row[name] = 2.0;
-            row[line[3]] -= 1.0;
-            row[line[5]] -= 1.0;
+            day07::add(row, name, 2.0);
+            day07::add(row, line[3], -1.0);
+            day07::add(row, line[5], -1.0);
+        } else {
+            continue;
         }
 
         for q in pivots {
@@ -60,7 +65,7 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
         for k in row.keys() { row[k] /= c; }
 
         for q in pivots {
-            day07::elim(rows[q], row, q == p ? "" : p);
+            day07::elim(rows[q], row, p);
         }
 
         rows[p] = row;
@@ -68,7 +73,8 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
     }
 
     (shovel, x) := (rows["SHOVEL"], rows["X"]);
-    return [shovel["#x"], shovel["#y"], x["#x"], x["#y"]].map(fn: #cast(u64, it));
+    return [shovel["#x"], shovel["#y"], x["#x"], x["#y"]]
+        .map(fn: #cast(u64, math::round(it)));
 }
 
 fn day07::main() -> Day {
