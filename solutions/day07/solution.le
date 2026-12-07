@@ -41,7 +41,7 @@ fn day07::elim(HashMap<u64, f64> *a, HashMap<u64, f64> *b, u64 p) {
 }
 
 fn day07::solve(Iterator<string, DoubleEnded> lines) {
-    rows := HashMap::new<u64, HashMap<u64, f64> *>();
+    rows := Array::filled<HashMap<u64, f64> *>(1_000);
     pivots := []u64;
 
     for line in lines.filter(fn: it != "").map(fn: it.split(" ")) {
@@ -87,7 +87,7 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
 
     (shovel, X) := #["SHOVEL", "X"].iter().map(day07::intern)
         .map_with(fn: x1[it], rows).collect();
-    
+
     return [shovel[x], shovel[y], X[x], X[y]].map(fn: #cast(u64, it));
 }
 
