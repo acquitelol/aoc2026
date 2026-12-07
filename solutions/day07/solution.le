@@ -36,7 +36,7 @@ fn day07::elim(HashMap<u64, f64> *a, HashMap<u64, f64> *b, u64 p) {
     }
 
     for k in b.keys() {
-        day07::add(a, k, -f * b[k]);
+        day07::add(a, k, -f * b.get_unchecked(k));
     }
 }
 
@@ -44,7 +44,7 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
     rows := Array::filled<HashMap<u64, f64> *>(1_000);
     pivots := []u64;
 
-    for line in lines.filter(fn: it != "").map(fn: it.split(" ")) {
+    for line in lines.map(fn: it.split(" ")) {
         row := HashMap::new<u64, f64>();
         name := day07::intern(line.get_unchecked(0));
 
@@ -77,10 +77,11 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
             .find_with(fn: 
                 it != day07::x 
                 && it != day07::y 
-                && math::abs(x1[it]) > 1e-6, row
+                && math::abs(x1.get_unchecked(it)) > 1e-6,
+                row
             )!;
 
-        c := row[p];
+        c := row.get_unchecked(p);
         for k in row.keys() { row[k] /= c; }
 
         for q in pivots {
@@ -92,7 +93,7 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
     }
 
     (shovel, X) := #["SHOVEL", "X"].iter().map(day07::intern)
-        .map_with(fn: x1[it], rows).collect();
+        .map_with(fn: x1.get_unchecked(it), rows).collect();
 
     return [shovel[day07::x], shovel[day07::y], X[day07::x], X[day07::y]]
         .map(fn: #cast(u64, it));
