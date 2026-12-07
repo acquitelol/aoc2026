@@ -60,6 +60,6 @@ fn Tuple::manhattan<T>((T, T) a, (T, T) b) -> T {
 
 // fast way to slice a string when all you care about is the starting place
 // since string::len() is O(n), this is the only way to get fast code for this
-fn string::slice_up<T>(string self, T other) {
+fn string::slice_from<T>(string self, T other) {
     return self + #cast(string, other);
 }

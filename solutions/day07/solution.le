@@ -22,7 +22,7 @@ let day07::x = day07::intern("#x");
 let day07::y = day07::intern("#y");
 
 fn day07::num(string s) -> f64 {
-    return i64::parse(s[0] == '+' ? s.slice_up(1) : s);
+    return i64::parse(s[0] == '+' ? s.slice_from(1) : s);
 }
 
 fn day07::add(HashMap<u64, f64> *m, u64 k, f64 delta) {
@@ -40,9 +40,8 @@ fn day07::elim(HashMap<u64, f64> *a, HashMap<u64, f64> *b, u64 p) {
     }
 }
 
-fn day07::solve(Iterator<string, DoubleEnded> lines) {
-    rows := Array::filled<HashMap<u64, f64> *>(1_000);
-    pivots := []u64;
+fn day07::parse(Iterator<string, DoubleEnded> lines) -> HashMap<u64, f64> *[] {
+    eqs := Array::with_capacity<HashMap<u64, f64> *>(1_000);
 
     for line in lines.map(fn: it.split(" ")) {
         row := HashMap::new<u64, f64>();
@@ -51,14 +50,12 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
         if line.get_unchecked(2) == "at" {
             (a, b) := line.get_unchecked(3)
                 .split_iter(",").map(day07::num).collect();
-            
             row[name] = 1.0;
             row[day07::x] = a;
             row[day07::y] = b;
         } else if line.get_unchecked(3) == "from" {
             (a, b) := line.get_unchecked(2)
                 .split_iter(",").map(day07::num).collect();
-            
             day07::add(row, name, 1.0);
             day07::add(row, day07::intern(line.get_unchecked(4)), -1.0);
             row[day07::x] = a;
@@ -68,6 +65,78 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
             day07::add(row, day07::intern(line.get_unchecked(3)), -1.0);
             day07::add(row, day07::intern(line.get_unchecked(5)), -1.0);
         }
+        eqs.push(row);
+    }
+    
+    return eqs;
+}
+
+fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) {
+    occ := HashMap::new<u64, u64[]>();
+    count := Array::filled<u64>(eqs.len());
+    ready := []u64;
+
+    for i, row in eqs.iter().enumerate() {
+        for k in row.keys() {
+            if k != day07::x && k != day07::y
+                && math::abs(row.get_unchecked(k)) > 1e-6
+            {
+                occ.get_or_insert(k, []u64).push(i);
+                count.elements[i] += 1;
+            }
+        }
+        if count.get_unchecked(i) == 1 { ready.push(i); }
+    }
+
+    while (_, i) := ready.pop() {
+        if count.get_unchecked(i) != 1 { continue; }
+        row := eqs.get_unchecked(i);
+
+        v := row.keys()
+            .find_with(fn:
+                it != day07::x
+                && it != day07::y
+                && math::abs(x1.get_unchecked(it)) > 1e-6,
+                row
+            )!;
+
+        c  := row.get_unchecked(v);
+        (vx, vy) := #[day07::x, day07::y].iter()
+            .map_with(fn: x1[it], row)
+            .map_with(fn: it / x1, c)
+            .collect();
+
+        row[v] = 1.0;
+        row[day07::x] = vx;
+        row[day07::y] = vy;
+        rows.elements[v] = row;
+        count.elements[i] = 0;
+
+        for j in occ.get_unchecked(v) {
+            if j == i || count.get_unchecked(j) == 0 { continue; }
+
+            r := eqs.get_unchecked(j);
+            cj := r.get_unchecked(v);
+            day07::add(r, day07::x, -cj * vx);
+            day07::add(r, day07::y, -cj * vy);
+            r[v] = 0.0;
+
+            if (count.elements[j] -= 1) == 1 {
+                ready.push(j);
+            }
+        }
+    }
+
+    return (0u64..eqs.len())
+        .filter_with(fn: x1[it] >= 2, count)
+        .collect();
+}
+
+fn day07::eliminate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows, u64[] rest) {
+    pivots := []u64;
+
+    for i in rest {
+        row := eqs.get_unchecked(i);
 
         for q in pivots {
             day07::elim(row, rows.get_unchecked(q), q);
@@ -76,8 +145,8 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
         p := row.keys()
             .find_with(fn: 
                 it != day07::x 
-                && it != day07::y 
-                && math::abs(x1.get_unchecked(it)) > 1e-6,
+                && it != day07::y
+                && math::abs(x1.get_unchecked(it)) > 1e-6, 
                 row
             )!;
 
@@ -91,12 +160,22 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
         rows.elements[p] = row;
         pivots.push(p);
     }
+    
+    return rows;
+}
+
+fn day07::solve(Iterator<string, DoubleEnded> lines) {
+    eqs := day07::parse(lines);
+    rows := Array::filled<HashMap<u64, f64> *>(day07::next_id);
+
+    rest := day07::propagate(eqs, rows);
+    day07::eliminate(eqs, rows, rest);
 
     (shovel, X) := #["SHOVEL", "X"].iter().map(day07::intern)
         .map_with(fn: x1.get_unchecked(it), rows).collect();
 
     return [shovel[day07::x], shovel[day07::y], X[day07::x], X[day07::y]]
-        .map(fn: #cast(u64, it));
+        .map(fn: #cast(u64, math::round(it)));
 }
 
 fn day07::main() -> Day {
