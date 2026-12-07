@@ -9,8 +9,8 @@ fn day07::num(string s) -> f64 {
 }
 
 fn day07::elim(
-    DefaultMap<string, f64> a, 
-    DefaultMap<string, f64> b, 
+    DefaultMap<string, f64> *a, 
+    DefaultMap<string, f64> *b, 
     string p
 ) {
     f := a[p];
