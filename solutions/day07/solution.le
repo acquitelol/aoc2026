@@ -18,8 +18,8 @@ fn day07::intern(string s) -> u64 {
     return id;
 }
 
-let x = day07::intern("#x");
-let y = day07::intern("#y");
+let day07::x = day07::intern("#x");
+let day07::y = day07::intern("#y");
 
 fn day07::num(string s) -> f64 {
     return i64::parse(s[0] == '+' ? s.slice_up(1) : s);
@@ -46,49 +46,56 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
 
     for line in lines.filter(fn: it != "").map(fn: it.split(" ")) {
         row := HashMap::new<u64, f64>();
-        name := day07::intern(line[0]);
+        name := day07::intern(line.get_unchecked(0));
 
-        if line[2] == "at" {
-            (a, b) := line[3].split(",").map(day07::num);
+        if line.get_unchecked(2) == "at" {
+            (a, b) := line.get_unchecked(3)
+                .split_iter(",").map(day07::num).collect();
+            
             row[name] = 1.0;
-            row[x] = a;
-            row[y] = b;
-        } else if line[3] == "from" {
-            (a, b) := line[2].split(",").map(day07::num);
+            row[day07::x] = a;
+            row[day07::y] = b;
+        } else if line.get_unchecked(3) == "from" {
+            (a, b) := line.get_unchecked(2)
+                .split_iter(",").map(day07::num).collect();
+            
             day07::add(row, name, 1.0);
-            day07::add(row, day07::intern(line[4]), -1.0);   // add, so name == other can't clobber
-            row[x] = a;
-            row[y] = b;
-        } else if line[2] == "between" {
+            day07::add(row, day07::intern(line.get_unchecked(4)), -1.0);
+            row[day07::x] = a;
+            row[day07::y] = b;
+        } else if line.get_unchecked(2) == "between" {
             day07::add(row, name, 2.0);
-            day07::add(row, day07::intern(line[3]), -1.0);
-            day07::add(row, day07::intern(line[5]), -1.0);
-        } else {
-            continue;
+            day07::add(row, day07::intern(line.get_unchecked(3)), -1.0);
+            day07::add(row, day07::intern(line.get_unchecked(5)), -1.0);
         }
 
         for q in pivots {
-            day07::elim(row, rows[q], q);
+            day07::elim(row, rows.get_unchecked(q), q);
         }
 
         p := row.keys()
-            .find_with(fn: it != x && it != y && math::abs(x1[it]) > 1e-6, row)!;
+            .find_with(fn: 
+                it != day07::x 
+                && it != day07::y 
+                && math::abs(x1[it]) > 1e-6, row
+            )!;
 
         c := row[p];
         for k in row.keys() { row[k] /= c; }
 
         for q in pivots {
-            day07::elim(rows[q], row, p);
+            day07::elim(rows.get_unchecked(q), row, p);
         }
 
-        rows[p] = row;
+        rows.elements[p] = row;
         pivots.push(p);
     }
 
     (shovel, X) := #["SHOVEL", "X"].iter().map(day07::intern)
         .map_with(fn: x1[it], rows).collect();
 
-    return [shovel[x], shovel[y], X[x], X[y]].map(fn: #cast(u64, it));
+    return [shovel[day07::x], shovel[day07::y], X[day07::x], X[day07::y]]
+        .map(fn: #cast(u64, it));
 }
 
 fn day07::main() -> Day {
