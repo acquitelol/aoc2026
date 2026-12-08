@@ -61,6 +61,8 @@ Thats exactly what `start := root * (root + 1) / 2;` does.
 
 ---
 
+# Solution
+
 Now simply parse your input and take the password, since, just like yesterday, my solution for part 2 also works for part 1:
 
 ```rs
@@ -93,3 +95,27 @@ Day 8: Day::TupleStr((sgpnwrsgjdgpdrsg, wrrdpgjdnwgsgjdn))
 ```
 
 Note: that is 16 _microseconds_ = 0.016ms.
+
+---
+
+Purely for the purpose of preservation, and because I solved part 1 of today in only 5 minutes, my initial naïve part 1 solution is:
+
+```rs
+fn day08::solve(string[] lines) {
+    seed := lines[0].split(" ")[1];
+    start := u64::parse(lines[1].split(" ")[2]);
+    length := u64::parse(lines[2].split(" ")[2]);
+
+    s := seed.clone();
+    n := 1;
+
+    while s.len() < start + length {
+        sub := s.slice(n - 1, n - 1 + n);
+        s <>= sub.iter().rev().collect().elements;
+        n += 1;
+    }
+
+    $dbg(s.slice(start - 1, start - 1 + length));
+    return #[0u64, 0];
+}
+```
