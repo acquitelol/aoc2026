@@ -4,23 +4,6 @@ use ../aoc;
 namespace day06;
 global pub;
 
-fn day06::bfs(DefaultMap<u64, HashSet<u64> *> *graph, u64 start) {
-    dist := $map(#[(start, 0u64)]);
-    queue := Deque::new<u64>();
-    queue.push_back(start);
-
-    while (_, node) := queue.pop_front() {
-        for neighbor in graph[node] {
-            if !dist.contains_key(neighbor) {
-                dist[neighbor] = dist[node] + 1;
-                queue.push_back(neighbor);
-            }
-        }
-    }
-
-    return dist;
-}
-
 fn day06::local(u64 a, u64 b, u64 n) -> (u64, u64) {
     x := (a - b + n - 1) / 2;
     y := a - x;
@@ -43,7 +26,7 @@ fn day06::solve(Iterator<string, DoubleEnded> lines) {
     n := math::sqrt(graph.size());
     dists := graph.keys()
         .filter_with(fn: x1[it].size() == 2, graph)
-        .map_with(fn: day06::bfs(x1, it), graph)
+        .map_with(fn: aoc::bfs(x1, it), graph)
         .collect();
     
     for start in graph.keys() {
@@ -58,11 +41,11 @@ fn day06::solve(Iterator<string, DoubleEnded> lines) {
     
     corner_a := graph.keys()
         .find_with(fn: x1[it].size() == 2, graph)
-        .map_with(fn: day06::bfs(x1, it), graph)!;
+        .map_with(fn: aoc::bfs(x1, it), graph)!;
 
     corner_b := graph.keys()
         .find_with(fn: x1.x[it].size() == 2 && x1.y[it] == x1.z - 1, (graph, corner_a, n))
-        .map_with(fn: day06::bfs(x1, it), graph)!;
+        .map_with(fn: aoc::bfs(x1, it), graph)!;
 
     (local_a, local_b, local_c) := (1..=3)
         .map_with(fn: day06::local(x1.x[it], x1.y[it], x1.z), (corner_a, corner_b, n))

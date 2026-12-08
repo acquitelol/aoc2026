@@ -1,6 +1,8 @@
 use std/prelude;
 global pub;
 
+namespace aoc;
+
 enum DayTag {
     Dynamic,
     Static,
@@ -62,4 +64,21 @@ fn Tuple::manhattan<T>((T, T) a, (T, T) b) -> T {
 // since string::len() is O(n), this is the only way to get fast code for this
 fn string::slice_from<T>(string self, T other) {
     return self + #cast(string, other);
+}
+
+fn aoc::bfs(DefaultMap<u64, HashSet<u64> *> *graph, u64 start) {
+    dist := $map(#[(start, 0u64)]);
+    queue := Deque::new<u64>();
+    queue.push_back(start);
+
+    while (_, node) := queue.pop_front() {
+        for neighbor in graph[node] {
+            if !dist.contains_key(neighbor) {
+                dist[neighbor] = dist[node] + 1;
+                queue.push_back(neighbor);
+            }
+        }
+    }
+
+    return dist;
 }

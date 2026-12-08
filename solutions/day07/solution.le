@@ -7,19 +7,13 @@ global pub;
 let day07::interner = Interner::new<string>();
 let day07::x = day07::interner.intern("#x");
 let day07::y = day07::interner.intern("#y");
-
-fn day07::add(HashMap<u64, f64> *m, u64 k, f64 delta) {
-    m[k] = m.get_or_insert(k, 0.0) + delta;
-}
+let day07::xy = #[day07::x, day07::y];
 
 fn day07::elim(HashMap<u64, f64> *a, HashMap<u64, f64> *b, u64 p) {
     f := a.get(p).unwrap_or(0.0);
-    if math::abs(f) <= 1e-6 {
-        return;
-    }
-
-    for k in b.keys() {
-        day07::add(a, k, -f * b.get_unchecked(k));
+    if math::abs(f) <= 1e-6 { return; }
+    for k in b.keys() { 
+        a[k] = a.get_or_insert(k, 0.0) - f * b.get_unchecked(k); 
     }
 }
 
@@ -30,39 +24,41 @@ fn day07::parse(Iterator<string, DoubleEnded> lines) -> HashMap<u64, f64> *[] {
         row := HashMap::new<u64, f64>();
         name := day07::interner.intern(line[0]);
 
-        if line[2] == "at" {
-            (a, b) := line[3].split_iter(",").map(f64::parse).collect();
-            row[name] = 1.0;
-            row[day07::x] = a;
-            row[day07::y] = b;
-        } else if line[3] == "from" {
-            (a, b) := line[2].split_iter(",").map(f64::parse).collect();
-            day07::add(row, name, 1.0);
-            day07::add(row, day07::interner.intern(line[4]), -1.0);
-            row[day07::x] = a;
-            row[day07::y] = b;
-        } else if line[2] == "between" {
-            day07::add(row, name, 2.0);
-            day07::add(row, day07::interner.intern(line[3]), -1.0);
-            day07::add(row, day07::interner.intern(line[5]), -1.0);
+        if line[2] == "between" {
+            (a, b) := [3, 5].map_with(fn: day07::interner.intern(x1[it]), line);
+            row[name] = row.get_or_insert(name, 0.0) + 2.0;
+            row[a] = row.get_or_insert(a, 0.0) - 1;
+            row[b] = row.get_or_insert(b, 0.0) - 1;
+        } else {
+            from := line[3] == "from";
+            row[name] = row.get_or_insert(name, 0.0) + 1;
+            
+            if from { 
+                part := day07::interner.intern(line[4]);
+                row[part] = row.get_or_insert(part, 0.0) - 1; 
+            }
+            
+            (a, b) := line[3 - from].split_iter(",").map(f64::parse).collect();
+            day07::xy.iter().zip(#[a, b]).map_with(fn: x1[it.x] = it.y, row);
         }
+        
         eqs.push(row);
     }
 
     return eqs;
 }
 
-fn day07::unknown(HashMap<u64, f64> *row) {
-    return row.keys().find_with(fn: 
-        it != day07::x && it != day07::y
-            && math::abs(x1.get_unchecked(it)) > 1e-6,
-        row
-    );
+fn day07::vars(HashMap<u64, f64> *row) {
+    return row.keys().filter_with(fn: it != day07::x && it != day07::y
+        && math::abs(x1.get_unchecked(it)) > 1e-6, row);
 }
 
-fn day07::normalize(HashMap<u64, f64> *row, u64 p) {
+fn day07::pivot(HashMap<u64, f64> *row, HashMap<u64, f64> *[] rows) -> u64 {
+    p := day07::vars(row).next()!;
     c := row.get_unchecked(p);
     for k in row.keys() { row[k] /= c; }
+    rows.elements[p] = row;
+    return p;
 }
 
 fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) -> u64[] {
@@ -71,30 +67,24 @@ fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) -> u6
     ready := []u64;
 
     for i, row in eqs.iter().enumerate() {
-        for k in row.keys() {
-            if k != day07::x && k != day07::y
-                && math::abs(row[k]) > 1e-6
-            {
-                occ.get_or_insert(k, []u64).push(i);
-                count[i] += 1;
-            }
+        for k in day07::vars(row) {
+            occ.get_or_insert(k, []u64).push(i);
+            count.elements[i] += 1;
         }
-        if count[i] == 1 { ready.push(i); }
+        if count.elements[i] == 1 { ready.push(i); }
     }
 
     while (_, i) := ready.pop() {
-        if count.get_unchecked(i) != 1 { continue; }
-        row := eqs.get_unchecked(i);
-        v := day07::unknown(row)!;
+        if count.elements[i] != 1 { continue; }
 
-        day07::normalize(row, v);
-        rows[v] = row;
-        count[i] = 0;
+        v := day07::pivot(eqs[i], rows);
+        count.elements[i] = 0;
 
         for j in occ.get_unchecked(v) {
-            if j == i || count[j] == 0 { continue; }
-            day07::elim(eqs[j], row, v);
-            if (count.elements[j] -= 1) == 1 { ready.push(j); }
+            if count.elements[j] == 0 { continue; }
+            day07::elim(eqs.elements[j], eqs.elements[i], v);
+            count.elements[j] -= 1;
+            if count.elements[j] == 1 { ready.push(j); }
         }
     }
 
@@ -105,30 +95,20 @@ fn day07::eliminate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows, u64[]
     pivots := []u64;
 
     for row in rest.iter().map_with(fn: x1[it], eqs) {
-        for q in pivots { day07::elim(row, rows[q], q); }
-        day07::normalize(row, p := day07::unknown(row)!);
-
-        for q in pivots { day07::elim(rows[q], row, p); }
-        rows[p] = row;
+        for q in pivots { day07::elim(row, rows.get_unchecked(q), q); }
+        p := day07::pivot(row, rows);
+        for q in pivots { day07::elim(rows.get_unchecked(q), row, p); }
         pivots.push(p);
     }
-
-    return rows;
 }
 
 fn day07::solve(Iterator<string, DoubleEnded> lines) {
     eqs := day07::parse(lines);
     rows := Array::filled<HashMap<u64, f64> *>(day07::interner.next_id);
+    day07::eliminate(eqs, rows, day07::propagate(eqs, rows));
 
-    rest := day07::propagate(eqs, rows);
-    day07::eliminate(eqs, rows, rest);
-
-    (shovel, X) := #["SHOVEL", "X"].iter()
-        .map(fn: day07::interner.intern(it))
-        .map_with(fn: x1[it], rows).collect();
-
-    return [shovel[day07::x], shovel[day07::y], X[day07::x], X[day07::y]]
-        .map(fn: #cast(u64, math::round(it)));
+    return #["SHOVEL", "X"].iter().map_with(fn: x1[day07::interner.intern(it)], rows)
+        .cartesian_product(day07::xy).map(fn: #cast(u64, it.x[it.y])).collect();
 }
 
 fn day07::main() -> Day {
