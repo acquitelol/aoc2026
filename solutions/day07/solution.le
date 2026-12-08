@@ -9,12 +9,14 @@ let day07::x = day07::interner.intern("#x");
 let day07::y = day07::interner.intern("#y");
 let day07::xy = #[day07::x, day07::y];
 
+fn day07::add<Row>(Row m, u64 k, f64 delta) {
+    m[k] = m.get_or_insert(k, 0.0) + delta;
+}
+
 fn day07::elim<Row>(Row a, Row b, u64 p) {
     f := a.get(p).unwrap_or(0.0);
     if math::abs(f) <= 1e-6 { return; }
-    for k in b.keys() { 
-        a[k] = a.get_or_insert(k, 0.0) - f * b.get_unchecked(k); 
-    }
+    for k in b.keys() { day07::add(a, k, -f * b.get_unchecked(k)); }
 }
 
 fn day07::parse(Iterator<string, DoubleEnded> lines) -> HashMap<u64, f64> *[] {
@@ -25,21 +27,15 @@ fn day07::parse(Iterator<string, DoubleEnded> lines) -> HashMap<u64, f64> *[] {
         name := day07::interner.intern(line[0]);
 
         if line[2] == "between" {
-            (a, b) := [3, 5].map_with(fn: day07::interner.intern(x1[it]), line);
-            row[name] = row.get_or_insert(name, 0.0) + 2.0;
-            row[a] = row.get_or_insert(a, 0.0) - 1;
-            row[b] = row.get_or_insert(b, 0.0) - 1;
+            day07::add(row, name, 2.0);
+            [3, 5].iter().map_with(fn: day07::interner.intern(x1[it]), line)
+                .for_each_with(fn: day07::add(x1, it, -1), row);
         } else {
             from := line[3] == "from";
-            row[name] = row.get_or_insert(name, 0.0) + 1;
-            
-            if from { 
-                part := day07::interner.intern(line[4]);
-                row[part] = row.get_or_insert(part, 0.0) - 1; 
-            }
-            
-            (a, b) := line[3 - from].split_iter(",").map(f64::parse).collect();
-            day07::xy.iter().zip(#[a, b]).for_each_with(fn: x1[it.x] = it.y, row);
+            day07::add(row, name, 1.0);
+            if from { day07::add(row, day07::interner.intern(line[4]), -1.0); }
+            parts := line[3 - from].split_iter(",").map(f64::parse);
+            day07::xy.iter().zip(parts).for_each_with(fn: x1[it.x] = it.y, row);
         }
         
         eqs.push(row);
