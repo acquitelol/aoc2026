@@ -8,7 +8,8 @@ enum DayTag {
     Static,
     Tuple2,
     Tuple3,
-    Hybrid
+    Hybrid,
+    TupleStr,
 }
 
 struct Day @nofmt {
@@ -18,6 +19,7 @@ struct Day @nofmt {
     @unused (u64, u64) *c,
     @unused (u64, u64, u64) *d,
     @unused (u64, (u64, u64)) *e,
+    @unused (string, string) *f
 }
 
 fn Day::Dynamic(u64[] a) {
@@ -40,6 +42,10 @@ fn Day::Hybrid((u64, (u64, u64)) e) {
     return Day { e = Box::new(e).to_ptr(), tag = DayTag::Hybrid };
 }
 
+fn Day::TupleStr((string, string) f) {
+    return Day { f = Box::new(f).to_ptr(), tag = DayTag::TupleStr };
+}
+
 fn Day::__fmt__(Day self, u64 nesting) {
     if self.tag == DayTag::Dynamic {
         return "Day::Dynamic({})".format(*self.a);
@@ -51,6 +57,8 @@ fn Day::__fmt__(Day self, u64 nesting) {
         return "Day::Tuple3({})".format(*self.d);
     } else if self.tag == DayTag::Hybrid {
         return "Day::Hybrid({})".format(*self.e);
+    } else if self.tag == DayTag::TupleStr {
+        return "Day::TupleStr({})".format(*self.f);
     } else {
         $die();
     }

@@ -4,10 +4,59 @@ use ../aoc;
 namespace day08;
 global pub;
 
-fn day08::solve(string[] lines) {
-    return #[0u64, 0];
+let cache = HashMap::new<(i64, i64), char>();
+
+fn char_at(char[] seed, i64 _step, i64 _i) -> char {
+    (step, i) := (_step, _i);
+    if (_, v) := cache.get((step, i)) {
+        return v;
+    }
+    
+    while step > 0 {
+        p_len := seed.len() + (step - 1) * step / 2;
+
+        if i >= p_len {
+            x := i - p_len;
+            i = 2 * step - 2 - x;
+        }
+
+        step -= 1;
+    }
+
+    cache[(step, i)] = seed[i];
+    return seed[i];
+}
+
+fn password(char[] seed, i64 start, i64 length) -> string {
+    first := start - 1;
+    last := first + length - 1;
+
+    step := math::max(
+        0i64,
+        (math::sqrt(1 + 8 * math::max(0i64, last - seed.len())) - 1) / 2
+    );
+
+    while seed.len() + step * (step + 1) / 2 <= last {
+        step += 1;
+    }
+
+    return (first..first + length)
+        .map_with(fn: char_at(x1.x, x1.y, it), (seed, step))
+        .collect()
+        .join("");
+}
+
+fn day08::solve(Iterator<char[], DoubleEnded> lines) {
+    seed := lines.next()!.split_iter([' ']).skip(1).next()!;
+    start := i64::parse(lines.next()!.split_iter([' ']).skip(2).next()!.elements);
+    length := i64::parse(lines.next()!.split_iter([' ']).skip(2).next()!.elements);
+
+    part1 := password(seed, start, length);
+    part2 := password(seed, start + 100000000000000, length);
+
+    return (part1, part2);
 }
 
 fn day08::main() -> Day {
-    return Day::Static(day08::solve(#embed("sample.txt").split("\n")));
+    return Day::TupleStr(day08::solve(#embed_slice("input.txt").split_iter(['\n'])));
 }
