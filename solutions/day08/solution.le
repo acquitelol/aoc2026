@@ -4,57 +4,33 @@ use ../aoc;
 namespace day08;
 global pub;
 
-let cache = HashMap::new<(i64, i64), char>();
-
-fn char_at(char[] seed, i64 _step, i64 _i) -> char {
-    (step, i) := (_step, _i);
-    if (_, v) := cache.get((step, i)) {
-        return v;
-    }
-    
-    while step > 0 {
-        p_len := seed.len() + (step - 1) * step / 2;
-
-        if i >= p_len {
-            x := i - p_len;
-            i = 2 * step - 2 - x;
-        }
-
-        step -= 1;
+fn day08::char_at(i64 i, char[] seed) {
+    while i >= seed.len() {
+        d := i - seed.len();
+        root := (math::isqrt(1 + 8 * d) - 1) / 2;
+        start := root * (root + 1) / 2;
+        i = 2 * root - (d - start);
     }
 
-    cache[(step, i)] = seed[i];
-    return seed[i];
+    return seed.get_unchecked(i);
 }
 
-fn password(char[] seed, i64 start, i64 length) -> string {
-    first := start - 1;
-    last := first + length - 1;
-
-    step := math::max(
-        0i64,
-        (math::sqrt(1 + 8 * math::max(0i64, last - seed.len())) - 1) / 2
-    );
-
-    while seed.len() + step * (step + 1) / 2 <= last {
-        step += 1;
-    }
-
-    return (first..first + length)
-        .map_with(fn: char_at(x1.x, x1.y, it), (seed, step))
-        .collect()
-        .join("");
+fn day08::password(char[] seed, i64 start, i64 length) {
+    return (start - 1..start - 1 + length)
+        .map_with(day08::char_at, seed)
+        .collect().join("");
 }
 
 fn day08::solve(Iterator<char[], DoubleEnded> lines) {
     seed := lines.next()!.split_iter([' ']).skip(1).next()!;
-    start := i64::parse(lines.next()!.split_iter([' ']).skip(2).next()!.elements);
-    length := i64::parse(lines.next()!.split_iter([' ']).skip(2).next()!.elements);
-
-    part1 := password(seed, start, length);
-    part2 := password(seed, start + 100000000000000, length);
-
-    return (part1, part2);
+    (start, length) := lines
+        .map(fn: it.split_iter([' ']).skip(2).next()!.elements)
+        .map(i64::parse).collect();
+    
+    return (
+        day08::password(seed, start, length), 
+        day08::password(seed, start + 1e14, length)
+    );
 }
 
 fn day08::main() -> Day {
