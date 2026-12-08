@@ -9,7 +9,7 @@ let day07::x = day07::interner.intern("#x");
 let day07::y = day07::interner.intern("#y");
 let day07::xy = #[day07::x, day07::y];
 
-fn day07::elim(HashMap<u64, f64> *a, HashMap<u64, f64> *b, u64 p) {
+fn day07::elim<Row>(Row a, Row b, u64 p) {
     f := a.get(p).unwrap_or(0.0);
     if math::abs(f) <= 1e-6 { return; }
     for k in b.keys() { 
@@ -48,12 +48,12 @@ fn day07::parse(Iterator<string, DoubleEnded> lines) -> HashMap<u64, f64> *[] {
     return eqs;
 }
 
-fn day07::vars(HashMap<u64, f64> *row) {
+fn day07::vars<Row>(Row row) {
     return row.keys().filter_with(fn: it != day07::x && it != day07::y
         && math::abs(x1.get_unchecked(it)) > 1e-6, row);
 }
 
-fn day07::pivot(HashMap<u64, f64> *row, HashMap<u64, f64> *[] rows) {
+fn day07::pivot<Row>(Row row, Row[] rows) {
     p := day07::vars(row).next()!;
     c := row.get_unchecked(p);
     for k in row.keys() { row[k] /= c; }
@@ -61,7 +61,7 @@ fn day07::pivot(HashMap<u64, f64> *row, HashMap<u64, f64> *[] rows) {
     return p;
 }
 
-fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) {
+fn day07::propagate<Row>(Row[] eqs, Row[] rows) {
     occ := HashMap::new<u64, u64[]>();
     count := Array::filled<u64>(eqs.len());
     ready := []u64;
@@ -92,7 +92,7 @@ fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) {
         .filter_with(fn: x1.elements[it] >= 2, count);
 }
 
-fn day07::eliminate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows, Iterator<u64, DoubleEnded> rest) {
+fn day07::eliminate<Row, Rest>(Row[] eqs, Row[] rows, Rest rest) {
     pivots := []u64;
 
     for row in rest.map_with(fn: x1[it], eqs) {
