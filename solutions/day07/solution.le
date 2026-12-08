@@ -53,7 +53,7 @@ fn day07::vars(HashMap<u64, f64> *row) {
         && math::abs(x1.get_unchecked(it)) > 1e-6, row);
 }
 
-fn day07::pivot(HashMap<u64, f64> *row, HashMap<u64, f64> *[] rows) -> u64 {
+fn day07::pivot(HashMap<u64, f64> *row, HashMap<u64, f64> *[] rows) {
     p := day07::vars(row).next()!;
     c := row.get_unchecked(p);
     for k in row.keys() { row[k] /= c; }
@@ -61,7 +61,7 @@ fn day07::pivot(HashMap<u64, f64> *row, HashMap<u64, f64> *[] rows) -> u64 {
     return p;
 }
 
-fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) -> u64[] {
+fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) {
     occ := HashMap::new<u64, u64[]>();
     count := Array::filled<u64>(eqs.len());
     ready := []u64;
@@ -77,7 +77,7 @@ fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) -> u6
     while (_, i) := ready.pop() {
         if count.elements[i] != 1 { continue; }
 
-        v := day07::pivot(eqs[i], rows);
+        v := day07::pivot(eqs.elements[i], rows);
         count.elements[i] = 0;
 
         for j in occ.get_unchecked(v) {
@@ -88,13 +88,14 @@ fn day07::propagate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows) -> u6
         }
     }
 
-    return (0u64..eqs.len()).filter_with(fn: x1[it] >= 2, count).collect();
+    return (0u64..eqs.len())
+        .filter_with(fn: x1.elements[it] >= 2, count);
 }
 
-fn day07::eliminate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows, u64[] rest) {
+fn day07::eliminate(HashMap<u64, f64> *[] eqs, HashMap<u64, f64> *[] rows, Iterator<u64, DoubleEnded> rest) {
     pivots := []u64;
 
-    for row in rest.iter().map_with(fn: x1[it], eqs) {
+    for row in rest.map_with(fn: x1[it], eqs) {
         for q in pivots { day07::elim(row, rows.get_unchecked(q), q); }
         p := day07::pivot(row, rows);
         for q in pivots { day07::elim(rows.get_unchecked(q), row, p); }
