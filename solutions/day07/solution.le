@@ -88,21 +88,15 @@ fn day07::propagate<Row>(Row[] eqs, Row[] rows) {
         .filter_with(fn: x1.elements[it] >= 2, count);
 }
 
-fn day07::eliminate<Row, Rest>(Row[] eqs, Row[] rows, Rest rest) {
-    pivots := []u64;
-
-    for row in rest.map_with(fn: x1[it], eqs) {
-        for q in pivots { day07::elim(row, rows.get_unchecked(q), q); }
-        p := day07::pivot(row, rows);
-        for q in pivots { day07::elim(rows.get_unchecked(q), row, p); }
-        pivots.push(p);
-    }
-}
-
 fn day07::solve(Iterator<string, DoubleEnded> lines) {
     eqs := day07::parse(lines);
     rows := Array::filled<HashMap<u64, f64> *>(day07::interner.next_id);
-    day07::eliminate(eqs, rows, day07::propagate(eqs, rows));
+    pivots := []u64;
+
+    for row in day07::propagate(eqs, rows).map_with(fn: x1[it], eqs) {
+        for q in pivots { day07::elim(row, rows.get_unchecked(q), q); }
+        pivots.push(day07::pivot(row, rows));
+    }
 
     return #["SHOVEL", "X"].iter().map_with(fn: x1[day07::interner.intern(it)], rows)
         .cartesian_product(day07::xy).map(fn: #cast(u64, it.x[it.y])).collect();
