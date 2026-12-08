@@ -1,8 +1,8 @@
-# Solution
+# Explanation
 
 For this solution, the generated string is enormous, and you need to narrow down only a small substring from it. I wrote today's in 2 different ways, both via finding the highest extension step needed for the entire password once, then working backwards from there, or finding the correct extension step separately for every character.
 
-In this explanation, I will be discussing the latter.
+In this explanation, I will be discussing the latter, which uses [triangular numbers](https://en.wikipedia.org/wiki/Triangular_number).
 
 ---
 
@@ -50,11 +50,12 @@ Thats exactly what `start := root * (root + 1) / 2;` does.
 6. `i = 2 * root - (d - start);` map the position back to the previous string.
 
 - This is because, at step `n`, these characters: `S[n - 1], S[n], ..., S[2n - 2]` are pushed into it in reverse order, i.e `S[2n - 2], ..., S[n], S[n - 1]`.
-- If you let `k = d - start`, then the offset within the original string is `(2n - 2) - k`. My solution actually does specifically `2n - k` rather than `2n - 2 - k` because the input is 1-based, so you take:
-  - `2n - 2 - k`
+- If you let `k = d - start`, then the offset within the original string is `(2n - 2) - k`. My solution actually does specifically `2 * root - k` since:
+  - `n = root + 1`
+  - `(2n - 2) - k`
   - `= 2(n - 1) - k`
-  - `= 2(n - 1 + 1) - k`
-  - `= 2n - k`
+  - `= 2[(root + 1) - 1] - k`
+  - `= 2 * root - k`
 
 7. Keep working backwards until the index is back within the bounds of the string.
 
