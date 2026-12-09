@@ -90,3 +90,10 @@ fn aoc::bfs(DefaultMap<u64, HashSet<u64> *> *graph, u64 start) {
 
     return dist;
 }
+
+let aoc::dirs = [
+    (-1i64, 0i64), 
+    (1i64, 0i64), 
+    (0i64, -1i64), 
+    (0i64, 1i64)
+];

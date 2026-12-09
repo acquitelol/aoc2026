@@ -4,10 +4,247 @@ use ../aoc;
 namespace day09;
 global pub;
 
-fn day09::solve(string[] lines) {
-    return #[0u64, 0];
+let day09::opposite = [1, 0, 3, 2];
+
+let day09::shapes = $map(#[
+    ('|', [0, 1]),
+    ('-', [2, 3]),
+    ('F', [1, 3]),
+    ('7', [1, 2]),
+    ('L', [0, 3]),
+    ('J', [0, 2]),
+]);
+
+let day09::cost = $map(#[
+    ('|', 2u64),
+    ('-', 3u64),
+    ('F', 5u64),
+    ('7', 7u64),
+    ('L', 11u64),
+    ('J', 13u64),
+]);
+
+fn day09::connected(char tile, i64 dir) -> bool {
+    return day09::shapes.contains_key(tile)
+        && day09::shapes[tile].contains(dir);
+}
+
+fn day09::get_shape(i64 a, i64 b) -> char {
+    for shape in day09::shapes.keys() {
+        dirs := day09::shapes[shape];
+
+        if dirs.contains(a) && dirs.contains(b) {
+            return shape;
+        }
+    }
+
+    return '.';
+}
+
+fn day09::analyze_dirs<Grid>(Grid grid, i64 r, i64 c) {
+    conns := []i64;
+    avail := []i64;
+
+    for d in 0..4 {
+        (nr, nc) := (r, c).add(aoc::dirs[d]);
+
+        if nr < 0 || nr >= grid.len()
+            || nc < 0 || nc >= grid[0].len() {
+            continue;
+        }
+
+        nbor := grid[nr][nc];
+        opposite := day09::opposite[d];
+
+        if nbor == '.' {
+            avail.push(d);
+        } else if day09::connected(nbor, opposite) {
+            conns.push(d);
+        }
+    }
+
+    return (conns, avail);
+}
+
+fn day09::deduce_trace<Grid>(Grid grid, i64 r, i64 c) -> bool {
+    if grid[r][c] != '.' {
+        return false;
+    }
+
+    (conns, avail) := day09::analyze_dirs(grid, r, c);
+
+    if conns.len() == 2 {
+        grid[r][c] = day09::get_shape(conns[0], conns[1]);
+        return true;
+    }
+
+    if conns.len() == 1 && avail.len() == 1 {
+        grid[r][c] = day09::get_shape(conns[0], avail[0]);
+        return true;
+    }
+
+    if conns.len() == 0 && avail.len() == 2 {
+        grid[r][c] = day09::get_shape(avail[0], avail[1]);
+        return true;
+    }
+
+    return false;
+}
+
+fn day09::analyze_loop<Grid>(Grid grid, (i64, i64) pos, i64 dir) {
+    next := pos;
+    length := 0u64;
+
+    while true {
+        next = next.add(aoc::dirs[dir]);
+        length += 1;
+
+        if next == pos {
+            return (length, true);
+        }
+
+        (r, c) := next;
+
+        if r < 0 || r >= grid.len()
+            || c < 0 || c >= grid[0].len() {
+            return (length, false);
+        }
+
+        tile := grid[r][c];
+
+        if tile == '.' || tile == '#' {
+            return (length, false);
+        }
+
+        back := day09::opposite[dir];
+        conns := day09::shapes[tile];
+
+        if conns[0] == back {
+            dir = conns[1];
+        } else if conns[1] == back {
+            dir = conns[0];
+        } else {
+            return (length, false);
+        }
+    }
+
+    return (length, false);
+}
+
+fn day09::deduce_trace_2<Grid>(Grid grid, i64 r, i64 c, u64 to_fix) -> bool {
+    if grid[r][c] != '.' { return false; }
+    (conns, avail) := day09::analyze_dirs(grid, r, c);
+
+    if conns.len() == 2 {
+        grid[r][c] = day09::get_shape(conns[0], conns[1]);
+        return true;
+    }
+
+    if conns.len() == 1 && avail.len() == 1 {
+        grid[r][c] = day09::get_shape(conns[0], avail[0]);
+        return true;
+    }
+
+    if conns.len() == 0 && avail.len() == 2 {
+        grid[r][c] = day09::get_shape(avail[0], avail[1]);
+        return true;
+    }
+
+    if conns.len() != 1 {
+        return false;
+    }
+
+    good := []i64;
+
+    for dir in avail {
+        shape := day09::get_shape(conns[0], dir);
+        grid[r][c] = shape;
+
+        (nr, nc) := (r, c).add(aoc::dirs[dir]);
+
+        old := grid[nr][nc];
+
+        day09::deduce_trace(grid, nr, nc);
+
+        (len, ok) := day09::analyze_loop(grid, (r, c), dir);
+
+        if !ok || len == to_fix {
+            good.push(dir);
+        }
+
+        grid[nr][nc] = old;
+    }
+
+    grid[r][c] = '.';
+
+    if good.len() == 1 {
+        grid[r][c] = day09::get_shape(conns[0], good[0]);
+        return true;
+    }
+
+    return false;
+}
+
+fn day09::deduce<Grid>(Grid grid) {
+    changed := true;
+
+    while changed {
+        changed = false;
+
+        for r in 0..grid.len() {
+            for c in 0..grid[0].len() {
+                if day09::deduce_trace(grid, r, c) {
+                    changed = true;
+                }
+            }
+        }
+    }
+}
+
+fn day09::deduce_2<Grid>(Grid grid) {
+    to_fix := 0u64;
+
+    for r in 0..grid.len() {
+        for c in 0..grid[0].len() {
+            if grid[r][c] != '#' {
+                to_fix += 1;
+            }
+        }
+    }
+
+    changed := true;
+
+    while changed {
+        changed = false;
+
+        for r in 0..grid.len() {
+            for c in 0..grid[0].len() {
+                if day09::deduce_trace_2(grid, r, c, to_fix) {
+                    changed = true;
+                }
+            }
+        }
+    }
+}
+
+fn day09::total_print_time<Grid>(Grid grid) {
+    return (0..grid.len()).cartesian_product(0..grid[0].len())
+        .filter_with(fn: day09::cost.contains_key(x1[it.x][it.y]), grid)
+        .map_with(fn: day09::cost[x1[it.x][it.y]] * (1 + it.x + 1000 * it.y), grid);
+}
+
+fn day09::solve(Iterator<char[], DoubleEnded> lines) {
+    grid := lines.collect();
+
+    day09::deduce(grid);
+    part1 := day09::total_print_time(grid).sum();
+
+    day09::deduce_2(grid);
+    part2 := day09::total_print_time(grid).sum();
+
+    return [part1, part2];
 }
 
 fn day09::main() -> Day {
-    return Day::Static(day09::solve(#embed("sample.txt").split("\n")));
+    return Day::Dynamic(day09::solve(#embed_slice("input.txt").split_iter(['\n'])));
 }
