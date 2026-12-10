@@ -64,6 +64,13 @@ fn Day::__fmt__(Day self, u64 nesting) {
     }
 }
 
+let aoc::dirs = [
+    (-1i64, 0i64), 
+    (1i64, 0i64), 
+    (0i64, -1i64), 
+    (0i64, 1i64)
+];
+
 fn Tuple::manhattan<T>((T, T) a, (T, T) b) -> T {
     return math::abs_diff(a.x, b.x) + math::abs_diff(a.y, b.y);
 }
@@ -91,9 +98,79 @@ fn aoc::bfs(DefaultMap<u64, HashSet<u64> *> *graph, u64 start) {
     return dist;
 }
 
-let aoc::dirs = [
-    (-1i64, 0i64), 
-    (1i64, 0i64), 
-    (0i64, -1i64), 
-    (0i64, 1i64)
-];
+fn aoc::grid_bfs(char[][] grid, u64 start) {
+    (rows, cols) := (grid.len(), grid[0].len());
+
+    dist := $map(#[(start, 0u64)]);
+    queue := Deque::new<u64>();
+    queue.push_back(start);
+
+    while (_, node) := queue.pop_front() {
+        (r, c) := (node / cols, node % cols);
+
+        for dr, dc in aoc::dirs {
+            nr := #cast(i64, r) + dr;
+            nc := #cast(i64, c) + dc;
+
+            if nr < 0 || nc < 0
+               || nr >= #cast(i64, rows)
+               || nc >= #cast(i64, cols) 
+            {
+                continue;
+            }
+
+            if grid[nr][nc] == '#' {
+                continue;
+            }
+
+            next := nr * cols + nc;
+
+            if !dist.contains_key(next) {
+                dist[next] = dist[node] + 1;
+                queue.push_back(next);
+            }
+        }
+    }
+
+    return dist;
+}
+
+fn aoc::build_graph(char[][] grid) {
+    (rows, cols) := (grid.len(), grid[0].len());
+    graph := DefaultMap::new<u64>(fn: HashSet::new<u64>());
+
+    for r in 0u64..rows {
+        for c in 0u64..cols {
+            if grid[r][c] == '#' {
+                continue;
+            }
+
+            node := r * cols + c;
+
+            for dr, dc in aoc::dirs {
+                (nr, nc) := (r + dr, c + dc);
+
+                if nr >= rows || nc >= cols {
+                    continue;
+                }
+
+                if grid[nr][nc] == '#' {
+                    continue;
+                }
+
+                graph[node].add(nr * cols + nc);
+            }
+        }
+    }
+
+    return graph;
+}
+
+fn aoc::bit_count<T>(T n) {
+    count := 0;
+    while n {
+        count += n & 1;
+        n >>= 1;
+    }
+    return count;
+}

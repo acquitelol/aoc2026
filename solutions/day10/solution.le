@@ -1,13 +1,168 @@
+
 use std/prelude;
 use ../aoc;
 
 namespace day10;
 global pub;
 
-fn day10::solve(string[] lines) {
-    return #[0u64, 0];
+let day10::interner = Interner::new<u64[]>();
+
+fn day10::shelter_dist(char[][] grid) {
+    (rows, cols) := (grid.len(), grid[0].len());
+
+    dist := HashMap::new<u64, u64>();
+    queue := Deque::new<u64>();
+
+    for r in 0u64..rows {
+        for c in 0u64..cols {
+            if grid[r][c] == 'S' {
+                id := r * cols + c;
+                dist[id] = 0u64;
+                queue.push_back(id);
+            }
+        }
+    }
+
+    while (_, node) := queue.pop_front() {
+        r := node / cols;
+        c := node % cols;
+
+        for dr, dc in aoc::dirs {
+            nr := #cast(i64, r) + dr;
+            nc := #cast(i64, c) + dc;
+
+            if nr < 0 || nc < 0 ||
+               nr >= #cast(i64, rows) ||
+               nc >= #cast(i64, cols) {
+                continue;
+            }
+
+            if grid[nr][nc] == '#' {
+                continue;
+            }
+
+            next := #cast(u64, nr) * cols + #cast(u64, nc);
+
+            if !dist.contains_key(next) {
+                dist[next] = dist[node] + 1;
+                queue.push_back(next);
+            }
+        }
+    }
+
+    return dist;
+}
+
+fn day10::is_goal(char[][] grid, u64[] positions, u64 cols) {
+    for pos in positions {
+        r := pos / cols;
+        c := pos % cols;
+
+        if r >= grid.len() || c >= grid[r].len() {
+            return false;
+        }
+
+        if grid[r][c] != 'S' {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+fn day10::heuristic(u64[] robots, HashMap<u64, u64> *dist) {
+    result := 0i64;
+
+    for robot in robots {
+        result = math::max(
+            result,
+            dist.get(robot).unwrap_or(100000000000000i64)
+        );
+    }
+
+    return result;
+}
+
+fn day10::astar(char[][] grid, u64[] robots) {
+    (rows, cols) := (grid.len(), grid[0].len());
+    sd := day10::shelter_dist(grid);
+
+    start := robots.clone();
+    best := HashMap::new<u64[], u64>();
+    best[start] = 0u64;
+
+    pq := MinHeap::new<(i64, i64, u64[])>(fn: #cast(i64, x0.x) - #cast(i64, x1.x));
+    pq.push((day10::heuristic(start, sd), 0i64, start));
+
+    while (_, v) := pq.pop() {
+        (p, distance, positions) := v;
+        io::cprintf("%d\n", p);
+
+        if best[positions] != distance {
+            continue;
+        }
+
+        if day10::is_goal(grid, positions, cols) {
+            return distance;
+        }
+
+        for dr, dc in aoc::dirs {
+            next := []u64;
+
+            for pos in positions {
+                nr := #cast(i64, pos / cols) + dr;
+                nc := #cast(i64, pos % cols) + dc;
+
+                if nr < 0 || nc < 0 ||
+                   nr >= #cast(i64, rows) ||
+                   nc >= #cast(i64, cols) ||
+                   grid[nr][nc] == '#' 
+                {
+                    next.push(pos);
+                } else {
+                    next.push(#cast(u64, nr) * cols + #cast(u64, nc));
+                }
+            }
+
+            nd := distance + 1;
+
+            if nd < best.get(next).unwrap_or(100000000000000u64) {
+                best[next] = nd;
+                pq.push((nd + day10::heuristic(next, sd), nd, next));
+            }
+        }
+    }
+
+    return 0i64;
+}
+
+fn day10::solve(char[] lines) {
+    part2 := 1u64;
+
+    for grid in lines.split_iter(['\n', '\n'])
+        .filter(fn: !it.is_empty())
+        .map(fn: it.split_iter(['\n']).collect()) 
+    {
+        (rows, cols) := (grid.len(), grid[0].len());
+
+        robots := []u64;
+
+        for r in 0u64..rows {
+            for c in 0u64..cols {
+                if grid[r][c] == '@' {
+                    robots.push(r * cols + c);
+                }
+            }
+        }
+
+        result := day10::astar(grid, robots);
+
+        part2 *= result;
+    }
+
+    return [part2, 0];
 }
 
 fn day10::main() -> Day {
-    return Day::Static(day10::solve(#embed("sample.txt").split("\n")));
+    return Day::Dynamic(day10::solve(#embed_slice("input.txt")));
 }
