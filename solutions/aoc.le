@@ -184,7 +184,45 @@ fn aoc::bit_count<T>(T n) {
     return count;
 }
 
-fn aoc::a_star(i64[] sizes, i64[] bases, i64[] ldist, i64[] tr) -> i64 {
+fn aoc::a_star_multi<Open>(char[][] grid, i64[] xs, HashMap<u64, u64> *dist, Open open) -> i64 {
+    (rows, cols) := (grid.len(), grid[0].len());
+    loc := Array::filled_with<i64>(rows * cols, -1);
+    (tiles, bases, sizes) := ([]i64, []i64, []i64);
+
+    for rp in xs {
+        bases.push(start := tiles.len());
+        loc[rp] = 0;
+        tiles.push(rp);
+
+        for q in aoc::grid_bfs(grid, rp).keys() {
+            if q == rp { continue; }
+            loc[q] = tiles.len() - start;
+            tiles.push(#cast(i64, q));
+        }
+
+        sizes.push(tiles.len() - start);
+    }
+
+    ldist := tiles.map_with(fn: #cast(i64, x1[it]), dist);
+    tr := Array::filled<i64>(4 * tiles.len());
+
+    for ri := 0; ri < xs.len(); ri += 1 {
+        for l := 0; l < sizes[ri]; l += 1 {
+            s := bases[ri] + l;
+            p := tiles[s];
+
+            for d := 0; d < aoc::dirs.len(); d += 1 {
+                (nr, nc) := (p / cols, p % cols).add(aoc::dirs[d]);
+
+                if open(grid, nr, nc) {
+                    tr[d * tiles.len() + s] = loc[nr * cols + nc];
+                } else {
+                    tr[d * tiles.len() + s] = l;
+                }
+            }
+        }
+    }
+    
     n := sizes.len();
     stride := ldist.len();
     moves := tr.len() / stride;
