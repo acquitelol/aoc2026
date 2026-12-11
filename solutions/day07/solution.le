@@ -50,7 +50,7 @@ fn day07::vars<Row>(Row row) {
 }
 
 fn day07::pivot<Row>(Row row, Row[] rows) {
-    p := day07::vars(row).next()!;
+    p := day07::vars(row).min()!;
     c := row.get_unchecked(p);
     for k in row.keys() { row[k] /= c; }
     rows[p] = row;
@@ -94,7 +94,9 @@ fn day07::solve(Iterator<string, DoubleEnded> lines) {
 
     for row in day07::propagate(eqs, rows).map_with(fn: x1[it], eqs) {
         for q in pivots { day07::elim(row, rows.get_unchecked(q), q); }
-        pivots.push(day07::pivot(row, rows));
+        p := day07::pivot(row, rows);
+        for q in pivots { day07::elim(rows.get_unchecked(q), row, p); }
+        pivots.push(p);
     }
 
     return #["SHOVEL", "X"].iter().map_with(fn: x1[day07::interner.intern(it)], rows)
