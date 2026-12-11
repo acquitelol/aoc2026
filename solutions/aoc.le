@@ -98,15 +98,20 @@ fn aoc::bfs(DefaultMap<u64, HashSet<u64> *> *graph, u64 start) {
     return dist;
 }
 
-fn aoc::grid_bfs(char[][] grid, u64 start) {
+fn aoc::grid_bfs_multi<Starts>(char[][] grid, Starts starts) {
     (rows, cols) := (grid.len(), grid[0].len());
 
-    dist := $map(#[(start, 0u64)]);
+    dist := HashMap::new<u64, u64>();
     queue := Deque::new<u64>();
-    queue.push_back(start);
+
+    for start in starts {
+        dist[start] = 0;
+        queue.push_back(start);
+    }
 
     while (_, node) := queue.pop_front() {
         (r, c) := (node / cols, node % cols);
+        nd := dist[node] + 1;
 
         for dr, dc in aoc::dirs {
             nr := #cast(i64, r) + dr;
@@ -114,7 +119,7 @@ fn aoc::grid_bfs(char[][] grid, u64 start) {
 
             if nr < 0 || nc < 0
                || nr >= #cast(i64, rows)
-               || nc >= #cast(i64, cols) 
+               || nc >= #cast(i64, cols)
             {
                 continue;
             }
@@ -123,16 +128,20 @@ fn aoc::grid_bfs(char[][] grid, u64 start) {
                 continue;
             }
 
-            next := nr * cols + nc;
+            next := #cast(u64, nr) * cols + #cast(u64, nc);
 
             if !dist.contains_key(next) {
-                dist[next] = dist[node] + 1;
+                dist[next] = nd;
                 queue.push_back(next);
             }
         }
     }
 
     return dist;
+}
+
+fn aoc::grid_bfs(char[][] grid, u64 start) {
+    return aoc::grid_bfs_multi(grid, #[start]);
 }
 
 fn aoc::build_graph(char[][] grid) {
@@ -173,4 +182,68 @@ fn aoc::bit_count<T>(T n) {
         n >>= 1;
     }
     return count;
+}
+
+fn aoc::a_star(i64[] sizes, i64[] bases, i64[] ldist, i64[] tr) -> i64 {
+    n := sizes.len();
+    stride := ldist.len();
+    moves := tr.len() / stride;
+
+    mults := []i64;
+    M := 1i64;
+
+    for a := 0; a < n; a += 1 {
+        mults.push(M);
+        M *= sizes[a];
+    }
+
+    h0 := 0i64;
+    for a := 0; a < n; a += 1 {
+        if ldist[bases[a]] > h0 { h0 = ldist[bases[a]]; }
+    }
+
+    best := HashMap::new<i64, i64>();
+    best[0] = 0;
+
+    pq := MinHeap::new<i64>(fn: x0 - x1);
+    pq.push(h0 * M);
+
+    digs := Array::filled<i64>(n);
+
+    while (_, entry) := pq.pop() {
+        (f, key) := (entry / M, entry % M);
+        (t, h) := (key, 0i64);
+
+        for a := 0; a < n; a += 1 {
+            digs[a] = t % sizes[a];
+            t /= sizes[a];
+            dd := ldist[bases[a] + digs[a]];
+            if dd > h { h = dd; }
+        }
+
+        steps := f - h;
+        if best.get_unchecked(key) != steps { continue; }
+        if h == 0 { return steps; }
+        ns := steps + 1;
+
+        for m := 0; m < moves; m += 1 {
+            (nk, nh) := (key, 0i64);
+
+            for a := 0; a < n; a += 1 {
+                l := digs[a];
+                nl := tr[m * stride + bases[a] + l];
+                nk += (nl - l) * mults[a];
+                dd := ldist[bases[a] + nl];
+                if dd > nh { nh = dd; }
+            }
+
+            if nk == key { continue; }
+            if ((_, old) := best.get(nk)) && old <= ns { continue; }
+
+            best[nk] = ns;
+            pq.push((ns + nh) * M + nk);
+        }
+    }
+
+    return -1;
 }
