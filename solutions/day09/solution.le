@@ -45,7 +45,7 @@ fn day09::analyze_dirs<Grid>(Grid grid, i64 r, i64 c) {
     conns := []i64;
     avail := []i64;
 
-    for d in 0..4 {
+    for d := 0; d < aoc::dirs.len(); d += 1 {
         (nr, nc) := (r, c).add(aoc::dirs[d]);
 
         if nr < 0 || nr >= grid.len()
@@ -191,8 +191,8 @@ fn day09::deduce<Grid>(Grid grid) {
     while changed {
         changed = false;
 
-        for r in 0..grid.len() {
-            for c in 0..grid[0].len() {
+        for r := 0; r < grid.len(); r += 1 {
+            for c := 0; c < grid[0].len(); c += 1 {
                 if day09::deduce_trace(grid, r, c) {
                     changed = true;
                 }
@@ -204,8 +204,8 @@ fn day09::deduce<Grid>(Grid grid) {
 fn day09::deduce_2<Grid>(Grid grid) {
     to_fix := 0u64;
 
-    for r in 0..grid.len() {
-        for c in 0..grid[0].len() {
+    for r := 0; r < grid.len(); r += 1 {
+        for c := 0; c < grid[0].len(); c += 1 {
             if grid[r][c] != '#' {
                 to_fix += 1;
             }
@@ -217,8 +217,8 @@ fn day09::deduce_2<Grid>(Grid grid) {
     while changed {
         changed = false;
 
-        for r in 0..grid.len() {
-            for c in 0..grid[0].len() {
+        for r := 0; r < grid.len(); r += 1 {
+            for c := 0; c < grid[0].len(); c += 1 {
                 if day09::deduce_trace_2(grid, r, c, to_fix) {
                     changed = true;
                 }

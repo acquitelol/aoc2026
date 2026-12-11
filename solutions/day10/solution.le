@@ -1,168 +1,176 @@
-
 use std/prelude;
 use ../aoc;
 
 namespace day10;
 global pub;
 
-let day10::interner = Interner::new<u64[]>();
+fn day10::open<Grid>(Grid grid, i64 r, i64 c) -> bool {
+    return r >= 0 && r < grid.len()
+        && c >= 0 && c < grid[0].len()
+        && grid[r][c] != '#';
+}
 
-fn day10::shelter_dist(char[][] grid) {
+fn day10::distances<Grid, Shelters>(Grid grid, Shelters shelters) {
     (rows, cols) := (grid.len(), grid[0].len());
 
-    dist := HashMap::new<u64, u64>();
-    queue := Deque::new<u64>();
+    dist := Array::filled_with<i64>(rows * cols, -1);
+    queue := Deque::new<i64>();
 
-    for r in 0u64..rows {
-        for c in 0u64..cols {
-            if grid[r][c] == 'S' {
-                id := r * cols + c;
-                dist[id] = 0u64;
-                queue.push_back(id);
-            }
-        }
+    for shelter in shelters {
+        dist[shelter] = 0;
+        queue.push_back(shelter);
     }
 
-    while (_, node) := queue.pop_front() {
-        r := node / cols;
-        c := node % cols;
-
-        for dr, dc in aoc::dirs {
-            nr := #cast(i64, r) + dr;
-            nc := #cast(i64, c) + dc;
-
-            if nr < 0 || nc < 0 ||
-               nr >= #cast(i64, rows) ||
-               nc >= #cast(i64, cols) {
-                continue;
-            }
-
-            if grid[nr][nc] == '#' {
-                continue;
-            }
-
-            next := #cast(u64, nr) * cols + #cast(u64, nc);
-
-            if !dist.contains_key(next) {
-                dist[next] = dist[node] + 1;
-                queue.push_back(next);
-            }
+    while (_, p) := queue.pop_front() {
+        for d := 0; d < aoc::dirs.len(); d += 1 {
+            (nr, nc) := (p / cols, p % cols).add(aoc::dirs[d]);
+            if !day10::open(grid, nr, nc) { continue; }
+            q := nr * cols + nc;
+            if dist[q] != -1 { continue; }
+            dist[q] = dist[p] + 1;
+            queue.push_back(q);
         }
     }
 
     return dist;
 }
 
-fn day10::is_goal(char[][] grid, u64[] positions, u64 cols) {
-    for pos in positions {
-        r := pos / cols;
-        c := pos % cols;
-
-        if r >= grid.len() || c >= grid[r].len() {
-            return false;
-        }
-
-        if grid[r][c] != 'S' {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-fn day10::heuristic(u64[] robots, HashMap<u64, u64> *dist) {
-    result := 0i64;
-
-    for robot in robots {
-        result = math::max(
-            result,
-            dist.get(robot).unwrap_or(100000000000000i64)
-        );
-    }
-
-    return result;
-}
-
-fn day10::astar(char[][] grid, u64[] robots) {
+fn day10::solve_region<Grid>(Grid grid) -> (u64, u64) {
     (rows, cols) := (grid.len(), grid[0].len());
-    sd := day10::shelter_dist(grid);
 
-    start := robots.clone();
-    best := HashMap::new<u64[], u64>();
-    best[start] = 0u64;
-
-    pq := MinHeap::new<(i64, i64, u64[])>(fn: #cast(i64, x0.x) - #cast(i64, x1.x));
-    pq.push((day10::heuristic(start, sd), 0i64, start));
-
-    while (_, v) := pq.pop() {
-        (p, distance, positions) := v;
-        io::cprintf("%d\n", p);
-
-        if best[positions] != distance {
-            continue;
-        }
-
-        if day10::is_goal(grid, positions, cols) {
-            return distance;
-        }
-
-        for dr, dc in aoc::dirs {
-            next := []u64;
-
-            for pos in positions {
-                nr := #cast(i64, pos / cols) + dr;
-                nc := #cast(i64, pos % cols) + dc;
-
-                if nr < 0 || nc < 0 ||
-                   nr >= #cast(i64, rows) ||
-                   nc >= #cast(i64, cols) ||
-                   grid[nr][nc] == '#' 
-                {
-                    next.push(pos);
-                } else {
-                    next.push(#cast(u64, nr) * cols + #cast(u64, nc));
-                }
-            }
-
-            nd := distance + 1;
-
-            if nd < best.get(next).unwrap_or(100000000000000u64) {
-                best[next] = nd;
-                pq.push((nd + day10::heuristic(next, sd), nd, next));
+    robots := []i64;
+    shelters := []i64;
+    
+    for r := 0; r < rows; r += 1 {
+        for c := 0; c < cols; c += 1 {
+            if grid[r][c] == '@' {
+                robots.push(r * cols + c);
+            } else if grid[r][c] == 'S' {
+                shelters.push(r * cols + c);
             }
         }
     }
 
-    return 0i64;
+    dist := day10::distances(grid, shelters);
+    part1 := robots.map_with(fn: x1[it], dist).sum();
+    loc := Array::filled_with<i64>(rows * cols, -1);
+
+    tiles := []i64;
+    bases := []i64;
+    sizes := []i64;
+
+    for rp in robots {
+        start := tiles.len();
+        bases.push(start);
+
+        loc[rp] = 0;
+        tiles.push(rp);
+        head := start;
+
+        while head < tiles.len() {
+            p := tiles[head];
+            head += 1;
+
+            for d in 0..4 {
+                (nr, nc) := (p / cols, p % cols).add(aoc::dirs[d]);
+                if !day10::open(grid, nr, nc) { continue; }
+                q := nr * cols + nc;
+                if loc[q] != -1 { continue; }
+                loc[q] = tiles.len() - start;
+                tiles.push(q);
+            }
+        }
+
+        sizes.push(tiles.len() - start);
+    }
+
+    ldist := tiles.map_with(fn: x1[it], dist);
+    tr := Array::filled<i64>(4 * tiles.len());
+
+    for ri := 0; ri < robots.len(); ri += 1 {
+        for l := 0; l < sizes[ri]; l += 1 {
+            s := bases[ri] + l;
+            p := tiles[s];
+
+            for d := 0; d < aoc::dirs.len(); d += 1 {
+                (nr, nc) := (p / cols, p % cols).add(aoc::dirs[d]);
+
+                if day10::open(grid, nr, nc) {
+                    tr[d * tiles.len() + s] = loc[nr * cols + nc];
+                } else {
+                    tr[d * tiles.len() + s] = l;
+                }
+            }
+        }
+    }
+
+    mults := []i64;
+    M := 1i64;
+    
+    for ri := 0i64; ri < robots.len(); ri += 1 {
+        mults.push(M);
+        M *= sizes[ri];
+    }
+
+    h0 := (0..robots.len()).map_with(fn: x1.x[x1.y[it]], (ldist, bases)).max()!;
+
+    best := HashMap::new<i64, i64>();
+    best[0] = 0;
+
+    pq := MinHeap::new<i64>(fn: x0 - x1);
+    pq.push(h0 * M);
+
+    digs := Array::filled<i64>(robots.len());
+    part2 := 0;
+
+    while (_, entry) := pq.pop() {
+        (f, key) := (entry / M, entry % M);
+        (t, hh) := (key, 0);
+
+        for ri := 0; ri < robots.len(); ri += 1 {
+            digs[ri] = t % sizes[ri];
+            t /= sizes[ri];
+            dd := ldist[bases[ri] + digs[ri]];
+            if dd > hh { hh = dd; }
+        }
+
+        steps := f - hh;
+        if best.get_unchecked(key) != steps { continue; }
+        if hh == 0 { part2 = steps; break; }
+        ns := steps + 1;
+
+        for d := 0; d < 4; d += 1 {
+            (nk, nh) := (key, 0);
+
+            for ri := 0; ri < robots.len(); ri += 1 {
+                l := digs[ri];
+                nl := tr[d * tiles.len() + bases[ri] + l];
+                nk += (nl - l) * mults[ri];
+                dd := ldist[bases[ri] + nl];
+                if dd > nh { nh = dd; }
+            }
+
+            if nk == key { continue; }
+            if ((_, old) := best.get(nk)) && old <= ns { continue; }
+            
+            best[nk] = ns;
+            pq.push((ns + nh) * M + nk);
+        }
+    }
+
+    return (#cast(u64, part1), #cast(u64, part2));
 }
 
-fn day10::solve(char[] lines) {
-    part2 := 1u64;
+fn day10::solve(Iterator<char[], DoubleEnded> lines) {
+    prod := (1u64, 1u64);
 
-    for grid in lines.split_iter(['\n', '\n'])
-        .filter(fn: !it.is_empty())
-        .map(fn: it.split_iter(['\n']).collect()) 
-    {
-        (rows, cols) := (grid.len(), grid[0].len());
-
-        robots := []u64;
-
-        for r in 0u64..rows {
-            for c in 0u64..cols {
-                if grid[r][c] == '@' {
-                    robots.push(r * cols + c);
-                }
-            }
-        }
-
-        result := day10::astar(grid, robots);
-
-        part2 *= result;
+    for line in lines.map(fn: it.split(['\n'])) {
+        prod = prod.mul(day10::solve_region(line));
     }
 
-    return [part2, 0];
+    return prod;
 }
 
 fn day10::main() -> Day {
-    return Day::Dynamic(day10::solve(#embed_slice("input.txt")));
+    return Day::Tuple2(day10::solve(#embed_slice("input.txt").split_iter(['\n', '\n'])));
 }
