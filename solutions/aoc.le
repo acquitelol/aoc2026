@@ -98,20 +98,18 @@ fn aoc::bfs(DefaultMap<u64, HashSet<u64> *> *graph, u64 start) {
     return dist;
 }
 
-fn aoc::grid_bfs_multi<Starts>(char[][] grid, Starts starts) {
-    (rows, cols) := (grid.len(), grid[0].len());
-
-    dist := HashMap::new<u64, u64>();
+fn aoc::grid_bfs_multi<Starts>(char[] grid, u64 rows, u64 cols, Starts starts) {
+    dist := Array::filled_with<i64>(rows * cols, -1);
     queue := Deque::new<u64>();
 
     for start in starts {
-        dist[start] = 0;
+        dist.elements[start] = 0;
         queue.push_back(start);
     }
 
     while (_, node) := queue.pop_front() {
         (r, c) := (node / cols, node % cols);
-        nd := dist[node] + 1;
+        nd := dist.get_unchecked(node) + 1;
 
         for dr, dc in aoc::dirs {
             nr := #cast(i64, r) + dr;
@@ -124,14 +122,14 @@ fn aoc::grid_bfs_multi<Starts>(char[][] grid, Starts starts) {
                 continue;
             }
 
-            if grid[nr][nc] == '#' {
+            if grid.get_unchecked(nr * cols + nc) == '#' {
                 continue;
             }
 
-            next := #cast(u64, nr) * cols + #cast(u64, nc);
+            next := nr * cols + nc;
 
-            if !dist.contains_key(next) {
-                dist[next] = nd;
+            if dist.get_unchecked(next) == -1i64 {
+                dist.elements[next] = nd;
                 queue.push_back(next);
             }
         }
@@ -140,8 +138,8 @@ fn aoc::grid_bfs_multi<Starts>(char[][] grid, Starts starts) {
     return dist;
 }
 
-fn aoc::grid_bfs(char[][] grid, u64 start) {
-    return aoc::grid_bfs_multi(grid, #[start]);
+fn aoc::grid_bfs(char[] grid, u64 rows, u64 cols, u64 start) {
+    return aoc::grid_bfs_multi(grid, rows, cols, #[start]);
 }
 
 fn aoc::build_graph(char[][] grid) {
@@ -184,40 +182,43 @@ fn aoc::bit_count<T>(T n) {
     return count;
 }
 
-fn aoc::a_star_multi<Open>(char[][] grid, i64[] xs, HashMap<u64, u64> *dist, Open open) -> i64 {
-    (rows, cols) := (grid.len(), grid[0].len());
+fn aoc::a_star_multi<Open>(char[] grid, u64 rows, u64 cols, i64[] xs, i64[] dist, Open open) -> i64 {
     loc := Array::filled_with<i64>(rows * cols, -1);
     (tiles, bases, sizes) := ([]i64, []i64, []i64);
-
+    starts := []i64;
+    
     for rp in xs {
-        bases.push(start := tiles.len());
-        loc[rp] = 0;
-        tiles.push(rp);
-
-        for q in aoc::grid_bfs(grid, rp).keys() {
-            if q == rp { continue; }
-            loc[q] = tiles.len() - start;
+        start := tiles.len();
+        bases.push(start);
+    
+        reachable := aoc::grid_bfs(grid, rows, cols, #cast(u64, rp));
+    
+        for q: u64 = 0; q < reachable.len(); q += 1 {
+            if reachable.get_unchecked(q) == -1 { continue; }
+    
+            loc.elements[q] = tiles.len() - start;
             tiles.push(#cast(i64, q));
         }
-
+    
+        starts.push(loc.get_unchecked(rp));
         sizes.push(tiles.len() - start);
     }
 
-    ldist := tiles.map_with(fn: #cast(i64, x1[it]), dist);
+    ldist := tiles.map_with(fn: #cast(i64, x1.get_unchecked(it)), dist);
     tr := Array::filled<i64>(4 * tiles.len());
 
     for ri := 0; ri < xs.len(); ri += 1 {
-        for l := 0; l < sizes[ri]; l += 1 {
-            s := bases[ri] + l;
-            p := tiles[s];
+        for l := 0; l < sizes.get_unchecked(ri); l += 1 {
+            s := bases.get_unchecked(ri) + l;
+            p := tiles.get_unchecked(s);
 
             for d := 0; d < aoc::dirs.len(); d += 1 {
-                (nr, nc) := (p / cols, p % cols).add(aoc::dirs[d]);
+                (nr, nc) := (p / cols, p % cols).add(aoc::dirs.get_unchecked(d));
 
-                if open(grid, nr, nc) {
-                    tr[d * tiles.len() + s] = loc[nr * cols + nc];
+                if open(grid, rows, cols, nr, nc) {
+                    tr.elements[d * tiles.len() + s] = loc.get_unchecked(nr * cols + nc);
                 } else {
-                    tr[d * tiles.len() + s] = l;
+                    tr.elements[d * tiles.len() + s] = l;
                 }
             }
         }
@@ -232,12 +233,12 @@ fn aoc::a_star_multi<Open>(char[][] grid, i64[] xs, HashMap<u64, u64> *dist, Ope
 
     for a := 0; a < n; a += 1 {
         mults.push(M);
-        M *= sizes[a];
+        M *= sizes.get_unchecked(a);
     }
 
     h0 := 0i64;
     for a := 0; a < n; a += 1 {
-        if ldist[bases[a]] > h0 { h0 = ldist[bases[a]]; }
+        if (v := ldist.elements[bases.elements[a]]) > h0 { h0 = v; }
     }
 
     best := HashMap::new<i64, i64>();
@@ -245,7 +246,6 @@ fn aoc::a_star_multi<Open>(char[][] grid, i64[] xs, HashMap<u64, u64> *dist, Ope
 
     pq := MinHeap::new<i64>(fn: x0 - x1);
     pq.push(h0 * M);
-
     digs := Array::filled<i64>(n);
 
     while (_, entry) := pq.pop() {
@@ -253,9 +253,9 @@ fn aoc::a_star_multi<Open>(char[][] grid, i64[] xs, HashMap<u64, u64> *dist, Ope
         (t, h) := (key, 0i64);
 
         for a := 0; a < n; a += 1 {
-            digs[a] = t % sizes[a];
-            t /= sizes[a];
-            dd := ldist[bases[a] + digs[a]];
+            digs.elements[a] = t % sizes.get_unchecked(a);
+            t /= sizes.get_unchecked(a);
+            dd := ldist.get_unchecked(bases.elements[a] + digs.elements[a]);
             if dd > h { h = dd; }
         }
 
@@ -268,10 +268,10 @@ fn aoc::a_star_multi<Open>(char[][] grid, i64[] xs, HashMap<u64, u64> *dist, Ope
             (nk, nh) := (key, 0i64);
 
             for a := 0; a < n; a += 1 {
-                l := digs[a];
-                nl := tr[m * stride + bases[a] + l];
-                nk += (nl - l) * mults[a];
-                dd := ldist[bases[a] + nl];
+                l := digs.get_unchecked(a);
+                nl := tr.get_unchecked(m * stride + bases.elements[a] + l);
+                nk += (nl - l) * mults.get_unchecked(a);
+                dd := ldist.get_unchecked(bases.elements[a] + nl);
                 if dd > nh { nh = dd; }
             }
 

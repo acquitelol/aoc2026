@@ -4,32 +4,32 @@ use ../aoc;
 namespace day10;
 global pub;
 
-fn day10::open(char[][] grid, i64 r, i64 c) -> bool {
-    return r >= 0 && r < grid.len() 
-        && c >= 0 && c < grid[0].len()
-        && grid[r][c] != '#';
+fn day10::open(char[] grid, u64 rows, u64 cols, i64 r, i64 c) -> bool {
+    return r >= 0 && r < rows && c >= 0 && c < cols && grid[r * cols + c] != '#';
 }
 
 fn day10::solve_region(char[][] grid) -> (u64, u64) {
     (rows, cols) := (grid.len(), grid[0].len());
+    grid := grid.concat();
 
     robots := []i64;
     shelters := []i64;
     
     for r: u64 = 0; r < rows; r += 1 {
         for c: u64 = 0; c < cols; c += 1 {
-            if grid[r][c] == '@' {
+            if grid.get_unchecked(r * cols + c) == '@' {
                 robots.push(r * cols + c);
-            } else if grid[r][c] == 'S' {
+            } else if grid.get_unchecked(r * cols + c) == 'S' {
                 shelters.push(r * cols + c);
             }
         }
     }
 
-    dist := aoc::grid_bfs_multi(grid, shelters);
+    dist := aoc::grid_bfs_multi(grid, rows, cols, shelters);
+    
     return (
-        #cast(u64, robots.map_with(fn: x1[it], dist).sum()), 
-        #cast(u64, aoc::a_star_multi(grid, robots, dist, day10::open))
+        #cast(u64, robots.map_with(fn: x1.get_unchecked(it), dist).sum()), 
+        #cast(u64, aoc::a_star_multi(grid, rows, cols, robots, dist, day10::open))
     );
 }
 
