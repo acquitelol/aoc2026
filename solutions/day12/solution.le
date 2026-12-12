@@ -4,10 +4,79 @@ use ../aoc;
 namespace day12;
 global pub;
 
-fn day12::solve(string[] lines) {
-    return #[0u64, 0];
+fn day12::dijkstra(char[][] grid, i64 base, i64[] table, i64 src, u64 size) {
+    dist := Array::filled_with<i64>(nodes := size * size * 4, 1e18i64);
+    pq := MinHeap::new<i64>(fn: x0 - x1);
+
+    dist.elements[src] = 0;
+    pq.push(src);
+
+    while (_, key) := pq.pop() {
+        (du, u) := (key / nodes, key % nodes);
+        if du > dist.elements[u] { continue; }
+
+        (cell, k) := (u / 4, u % 4);
+        (y, x) := (cell / size, cell % size);
+        c := grid.elements[base + y].elements[x];
+
+        (ny, nx) := (y + aoc::dy.elements[k], x + aoc::dx.elements[k]);
+        inside := ny >= 0 && ny < size && nx >= 0 && nx < size;
+
+        for j := 0; j < 4; j += 1 {
+            v := cell * 4 + j;
+            w := table.elements[(c * 4 + k) * 4 + j];
+            
+            if j == k {
+                v = (ny * size + nx) * 4 + aoc::flip.elements[k];
+                w = inside ? 1 : 1e18i64;
+            }
+
+            if w < 1e18i64 && du + w < dist.elements[v] {
+                dist.elements[v] = du + w;
+                pq.push((du + w) * nodes + v);
+            }
+        }
+    }
+
+    return dist;
+}
+
+fn day12::next_level(char[][] grid, i64 offset, i64[] table) {
+    size := grid[1].len();
+    (mid, stride) := (size / 2, 2 * size + 1);
+    doors := [
+        mid * size * 4, (mid * size + size - 1) * 4 + 1,
+        mid * 4 + 2, ((size - 1) * size + mid) * 4 + 3
+    ];
+
+    next := Array::filled_with<i64>(256 * 16, 1e18i64);
+    for r := 0; r < grid.len() / stride; r += 1 {
+        code := grid[r * stride][6];
+
+        for k := 0; k < 4; k += 1 {
+            dist := day12::dijkstra(grid, r * stride + offset, table, doors[k], size);
+
+            for j := 0; j < 4; j += 1 {
+                next.elements[code * 16 + k * 4 + j] = dist[doors[j]];
+            }
+        }
+    }
+
+    return next;
+}
+
+fn day12::solve(char[][] grid) {
+    table := Array::filled_with<i64>(16 * 16 * 16, 1e18i64);
+    for i := 0; i < 16; i += 1 { table.elements['.' * 16 + i] = 0; }
+
+    for i := 0; i < 10; i += 1 { // +1 for initial 
+        table = day12::next_level(grid, 1 + (!i && grid[1].len()), table);
+    }
+
+    return table['T' * 16 + 1];
 }
 
 fn day12::main() -> Day {
-    return Day::Static(day12::solve(#embed("sample.txt").split("\n")));
+    return Day::Single(day12::solve(#embed_slice("input.txt").split_iter(['\n'])
+        .filter(fn: !it.is_empty()).collect()));
 }

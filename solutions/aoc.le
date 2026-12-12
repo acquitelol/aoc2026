@@ -10,6 +10,7 @@ enum DayTag {
     Tuple3,
     Hybrid,
     TupleStr,
+    Single
 }
 
 struct Day @nofmt {
@@ -19,7 +20,8 @@ struct Day @nofmt {
     @unused (u64, u64) *c,
     @unused (u64, u64, u64) *d,
     @unused (u64, (u64, u64)) *e,
-    @unused (string, string) *f
+    @unused (string, string) *f,
+    @unused u64 *g
 }
 
 fn Day::Dynamic(u64[] a) {
@@ -46,6 +48,10 @@ fn Day::TupleStr((string, string) f) {
     return Day { f = Box::new(f).to_ptr(), tag = DayTag::TupleStr };
 }
 
+fn Day::Single(u64 g) {
+    return Day { g = Box::new(g).to_ptr(), tag = DayTag::Single };
+}
+
 fn Day::__fmt__(Day self, u64 nesting) {
     if self.tag == DayTag::Dynamic {
         return "Day::Dynamic({})".format(*self.a);
@@ -59,6 +65,8 @@ fn Day::__fmt__(Day self, u64 nesting) {
         return "Day::Hybrid({})".format(*self.e);
     } else if self.tag == DayTag::TupleStr {
         return "Day::TupleStr({})".format(*self.f);
+    } else if self.tag == DayTag::Single {
+        return "Day::Single({})".format(*self.g);
     } else {
         $die();
     }
@@ -70,6 +78,11 @@ let aoc::dirs = [
     (0i64, -1i64), 
     (0i64, 1i64)
 ];
+
+// for square grids
+let aoc::dy = [0i64, 0, -1, 1];
+let aoc::dx = [-1i64, 1, 0, 0];
+let aoc::flip = [1i64, 0, 3, 2];
 
 fn Tuple::manhattan<T>((T, T) a, (T, T) b) -> T {
     return math::abs_diff(a.x, b.x) + math::abs_diff(a.y, b.y);
@@ -126,7 +139,7 @@ fn aoc::grid_bfs_multi<Starts>(char[] grid, u64 rows, u64 cols, Starts starts) {
                 continue;
             }
 
-            next := nr * cols + nc;
+            next := #cast(u64, nr) * cols + #cast(u64, nc);
 
             if dist.get_unchecked(next) == -1i64 {
                 dist.elements[next] = nd;
