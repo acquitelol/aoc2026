@@ -5,9 +5,10 @@ namespace day11;
 global pub;
 
 fn day11::add_piece(i64[][3] xs, i64[3] x, bool trans, bool r, i64 c) {
-    (lows, highs, counts) := xs; (low, high, count) := x;
+    (low, high, count) := x;
     if low > high { return 0i64; }
-    
+
+    (lows, highs, counts) := xs;
     (nlow, nhigh) := (low, high);
     trans && (nlow = r ? c - high : low + c);
     trans && (nhigh = r ? c - low : high + c);
