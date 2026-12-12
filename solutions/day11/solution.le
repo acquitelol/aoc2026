@@ -29,18 +29,18 @@ fn day11::solve(Iterator<string, DoubleEnded> lines) {
 
     for parts in lines.map(fn: it.split_iter(" ").skip(2)) {
         r := (first := parts.next()!) != "acc";
-        parts = parts.skip(r ? 2 : 1);
+        parts = parts.skip(1 + r);
         c := i64::parse(r ? first : parts.next()!);
 
-        applies := true;
+        trans := true;
         split := 1e18i64 * 4;
 
         if parts.next().is_some() {
-            applies = parts.skip(1).next()![0] == '<';
-            split = parts.next().map(i64::parse)! + !applies;
+            trans = parts.skip(1).next()![0] == '<';
+            split = parts.next().map(i64::parse)! + !trans;
         }
 
-        program.push(((r, c), (applies, split)));
+        program.push(((r, c), (trans, split)));
     }
 
     (lows, highs, counts) := ([-1e18i64], [1e18i64], [1i64]);
