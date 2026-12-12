@@ -4,116 +4,65 @@ use ../aoc;
 namespace day11;
 global pub;
 
-fn day11::add_piece(
-    i64[] lows, i64[] highs, i64[] counts, i64 count,
-    i64 low, i64 high, bool trans, i64 is_reflection, i64 constant
-) {
-    if low > high { return 0i64; }
+fn day11::add_piece(i64[][3] xs, i64[3] x, bool trans, bool r, i64 c) {
+    (lows, highs, counts) := xs; (low, high, count) := x;
     (nlow, nhigh) := (low, high);
-
-    if trans {
-        if is_reflection == 1 {
-            nlow = constant - high;
-            nhigh = constant - low;
-        } else {
-            nlow += constant;
-            nhigh += constant;
-        }
-    }
+    
+    if low > high { return 0i64; }
+    trans && (nlow = r ? c - high : low + c);
+    trans && (nhigh = r ? c - low : high + c);
 
     for i := 0; i < lows.len(); i += 1 {
-        if lows.get_unchecked(i) == nlow 
-            && highs.get_unchecked(i) == nhigh 
-        {
+        if lows.get_unchecked(i) == nlow && highs.get_unchecked(i) == nhigh {
             counts.elements[i] += count;
             return 0i64;
         }
     }
 
-    lows.push(nlow);
-    highs.push(nhigh);
-    counts.push(count);
+    lows.push(nlow); highs.push(nhigh); counts.push(count);
     return 0i64;
 }
 
 fn day11::solve(Iterator<string, DoubleEnded> lines) {
-    program := []((i64, i64), (i64, i64));
+    program := []((bool, i64), (bool, i64));
 
-    for line in lines {
-        parts := line.split_iter(" ").skip(2);
-        first_word := parts.next()!;
+    for parts in lines.map(fn: it.split_iter(" ").skip(2)) {
+        first := parts.next()!;
+        r := first != "acc";
+        
+        parts = parts.skip(r ? 2 : 1);
+        c := i64::parse(r ? first : parts.next()!);
 
-        is_reflection := 0i64;
-        constant := 0i64;
-
-        if first_word == "acc" {
-            // acc + <int>
-            parts.next()!;
-            constant = i64::parse(parts.next()!);
-        } else {
-            // <int> - acc
-            is_reflection = 1;
-            constant = i64::parse(first_word);
-            parts.next()!;
-            parts.next()!;
-        }
-
-        lower_applies := 1i64;
+        applies := true;
         split := 1e18i64 * 4;
 
         if parts.next().is_some() {
-            parts.next()!;
-            comparison := parts.next()![0];
-            threshold := i64::parse(parts.next()!);
-            if comparison == '<' {
-                split = threshold;
-            } else {
-                lower_applies = 0;
-                split = threshold + 1;
-            }
+            applies = parts.skip(1).next()![0] == '<';
+            split = parts.next().map(i64::parse)! + !applies;
         }
 
-        program.push(((is_reflection, constant), (lower_applies, split)));
+        program.push(((r, c), (applies, split)));
     }
 
     (lows, highs, counts) := ([-1e18i64], [1e18i64], [1i64]);
     acc := 2026i64;
-    
+
     for x, y in program {
-        (is_reflection, constant) := x;
-        (lower_applies, split) := y; 
-
-        applies := false;
-        if lower_applies && acc < split { applies = true; }
-        if lower_applies && acc >= split { applies = true; }
-
-        if applies {
-            if is_reflection == 1 {
-                acc = constant - acc;
-            } else {
-                acc += constant;
-            }
-        }
-
-        (nlows, nhighs, ncounts) := ([]i64, []i64, []i64);
+        (r, c) := x; (trans, split) := y;
+        if trans == (acc < split) { acc = r ? c - acc : acc + c; }
+        
+        xs := #[[]i64, []i64, []i64]; (nlows, nhighs, ncounts) := xs;
         len := math::min(math::min(lows.len(), highs.len()), counts.len());
 
-        for i := 0; i < len; i += 1 {
-            (low, high, mul) := (
-                lows.get_unchecked(i), 
-                highs.get_unchecked(i), 
-                counts.get_unchecked(i)
-            );
-
-            day11::add_piece(nlows, nhighs, ncounts, mul,
-                low, math::min(high, split - 1), lower_applies, is_reflection, constant);
-            day11::add_piece(nlows, nhighs, ncounts, mul,
-                math::max(low, split), high, 1 - lower_applies, is_reflection, constant);
+        for i: u64 = 0; i < len; i += 1 {
+            (low, high, mul) := (lows[i], highs[i], counts[i]);
+            day11::add_piece(xs, #[low, math::min(high, split - 1), mul], trans, r, c);
+            day11::add_piece(xs, #[math::max(low, split), high, mul], !trans, r, c);
         }
 
         (lows, highs, counts) = (nlows, nhighs, ncounts);
     }
-    
+
     start := 0u64;
 
     for i := 0; i < lows.len(); i += 1 {
