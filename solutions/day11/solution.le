@@ -4,7 +4,7 @@ use ../aoc;
 namespace day11;
 global pub;
 
-fn day11::add_piece(i64[][3] xs, i64[3] x, bool trans, bool r, i64 c) {
+fn day11::set(i64[][3] xs, i64[3] x, bool trans, bool r, i64 c) {
     (low, high, count) := x;
     if low > high { return 0i64; }
 
@@ -28,9 +28,7 @@ fn day11::solve(Iterator<string, DoubleEnded> lines) {
     program := []((bool, i64), (bool, i64));
 
     for parts in lines.map(fn: it.split_iter(" ").skip(2)) {
-        first := parts.next()!;
-        r := first != "acc";
-        
+        r := (first := parts.next()!) != "acc";
         parts = parts.skip(r ? 2 : 1);
         c := i64::parse(r ? first : parts.next()!);
 
@@ -55,8 +53,8 @@ fn day11::solve(Iterator<string, DoubleEnded> lines) {
 
         for i: u64 = 0; i < lows.len(); i += 1 {
             (low, high, mul) := (lows[i], highs[i], counts[i]);
-            day11::add_piece(xs, #[low, math::min(high, split - 1), mul], trans, r, c);
-            day11::add_piece(xs, #[math::max(low, split), high, mul], !trans, r, c);
+            day11::set(xs, #[low, math::min(high, split - 1), mul], trans, r, c);
+            day11::set(xs, #[math::max(low, split), high, mul], !trans, r, c);
         }
 
         (lows, highs, counts) = (nlows, nhighs, ncounts);
