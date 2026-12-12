@@ -6,9 +6,9 @@ global pub;
 
 fn day11::add_piece(i64[][3] xs, i64[3] x, bool trans, bool r, i64 c) {
     (lows, highs, counts) := xs; (low, high, count) := x;
-    (nlow, nhigh) := (low, high);
-    
     if low > high { return 0i64; }
+    
+    (nlow, nhigh) := (low, high);
     trans && (nlow = r ? c - high : low + c);
     trans && (nhigh = r ? c - low : high + c);
 
@@ -50,11 +50,9 @@ fn day11::solve(Iterator<string, DoubleEnded> lines) {
     for x, y in program {
         (r, c) := x; (trans, split) := y;
         if trans == (acc < split) { acc = r ? c - acc : acc + c; }
-        
         xs := #[[]i64, []i64, []i64]; (nlows, nhighs, ncounts) := xs;
-        len := math::min(math::min(lows.len(), highs.len()), counts.len());
 
-        for i: u64 = 0; i < len; i += 1 {
+        for i: u64 = 0; i < lows.len(); i += 1 {
             (low, high, mul) := (lows[i], highs[i], counts[i]);
             day11::add_piece(xs, #[low, math::min(high, split - 1), mul], trans, r, c);
             day11::add_piece(xs, #[math::max(low, split), high, mul], !trans, r, c);
